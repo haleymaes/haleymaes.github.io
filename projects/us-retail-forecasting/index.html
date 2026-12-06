@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>U.S. Retail &amp; E-Commerce Forecasting | Haley Maes</title>
+  <meta name="description" content="Walk-forward monthly revenue forecasting and e-commerce share shift on official U.S. Census MRTS data (USD, 2015–2026)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" />
+  <style>
+    :root {
+      --paper: #F7F3EF;
+      --card: #FFFDF9;
+      --dark: #191716;
+      --dark-soft: #24211F;
+      --ink: #191716;
+      --muted: #5F5852;
+      --line: rgba(25, 23, 22, 0.12);
+      --dark-line: rgba(255, 250, 244, 0.14);
+      --blush: #E8A8B3;
+      --blush-deep: #B55B6E;
+      --champagne: #D4B595;
+      --serif: "Libre Caslon Display", "Libre Caslon Text", Georgia, serif;
+      --sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); line-height: 1.55; }
+    a { color: inherit; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .nav { border-bottom: 1px solid var(--line); padding: 18px 0; background: rgba(247, 243, 239, 0.92); position: sticky; top: 0; z-index: 20; backdrop-filter: blur(10px); }
+    .nav__inner { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .nav__brand { font-family: var(--serif); font-size: 1.35rem; letter-spacing: 0.04em; text-transform: uppercase; text-decoration: none; }
+    .nav__tag { font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+    .hero { padding: 48px 0 32px; }
+    .hero__grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 36px; align-items: end; }
+    .eyebrow { margin: 0 0 10px; font-size: 0.74rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--blush-deep); }
+    h1 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(2.5rem, 5vw, 4.1rem); line-height: 0.98; letter-spacing: -0.02em; }
+    .lede { margin: 0 0 14px; font-size: 1.02rem; color: var(--muted); }
+    .tools { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0; }
+    .tools li { font-size: 0.76rem; padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--line); }
+    .stat { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+    .stat dt { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+    .stat dd { margin: 6px 0 0; font-family: var(--serif); font-size: clamp(1.7rem, 2.7vw, 2.3rem); line-height: 1.05; }
+    .stat small { display: block; margin-top: 4px; font-size: 0.78rem; color: var(--muted); }
+    section { margin: 28px 0; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 26px 28px; }
+    .card--dark { background: var(--dark); color: #F7F3EF; border-color: rgba(255,255,255,0.08); }
+    .card__top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+    .card__title { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 1.65rem; }
+    .chip { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+    .card--dark .chip { border-color: var(--dark-line); color: var(--champagne); }
+    .note { margin: 0 0 18px; font-size: 0.92rem; color: var(--muted); max-width: 78ch; }
+    .card--dark .note { color: rgba(247, 243, 239, 0.74); }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .controls button {
+      font: 500 0.82rem/1 var(--sans); padding: 9px 14px; border-radius: 999px;
+      border: 1px solid var(--dark-line); background: transparent; color: rgba(247, 243, 239, 0.8); cursor: pointer;
+    }
+    .controls button[aria-pressed="true"] { background: var(--blush); color: var(--dark); border-color: var(--blush); font-weight: 600; }
+    .controls--sub button[aria-pressed="true"] { background: #F7F3EF; color: var(--dark); border-color: #F7F3EF; }
+    .legend { display: flex; flex-wrap: wrap; gap: 18px; font-size: 0.78rem; color: rgba(247, 243, 239, 0.72); margin: 10px 0 6px; }
+    .legend i { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 6px; border-radius: 2px; }
+    .chart-box { width: 100%; overflow-x: auto; }
+    svg.main-chart { width: 100%; height: auto; display: block; }
+    .months { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .months button {
+      font: 500 0.78rem/1 var(--sans); padding: 7px 12px; border-radius: 8px;
+      border: 1px solid var(--dark-line); background: var(--dark-soft); color: #F7F3EF; cursor: pointer;
+    }
+    .months button[aria-pressed="true"] { border-color: var(--blush); background: rgba(232, 168, 179, 0.16); color: #FFF; }
+    .readout { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--dark-line); }
+    .readout span { display: block; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(247, 243, 239, 0.65); }
+    .readout strong { display: block; margin-top: 4px; font-size: 1.15rem; font-weight: 600; }
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 0.9rem; }
+    th, td { padding: 9px 8px; text-align: right; border-bottom: 1px solid var(--line); }
+    th:first-child, td:first-child { text-align: left; }
+    th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+    tr.is-winner td { font-weight: 600; background: rgba(232, 168, 179, 0.14); }
+    .bars { display: grid; gap: 10px; }
+    .bar-row { display: grid; grid-template-columns: 185px 1fr 124px; gap: 12px; align-items: center; font-size: 0.86rem; }
+    .bar-track { height: 10px; border-radius: 999px; background: rgba(25, 23, 22, 0.08); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: var(--ink); }
+    .bar-fill--accent { background: var(--blush-deep); }
+    .bar-val { text-align: right; font-variant-numeric: tabular-nums; font-weight: 500; white-space: nowrap; }
+    .fine { margin: 14px 0 0; font-size: 0.82rem; color: var(--muted); }
+    .card--dark .fine { color: rgba(247, 243, 239, 0.68); }
+    .points { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .points h3 { margin: 0 0 6px; font-family: var(--serif); font-weight: 400; font-size: 1.28rem; }
+    .points p { margin: 0; font-size: 0.92rem; color: var(--muted); }
+    footer { padding: 32px 0 54px; font-size: 0.84rem; color: var(--muted); border-top: 1px solid var(--line); margin-top: 40px; }
+    @media (max-width: 860px) {
+      .hero__grid, .split, .points, .readout { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .bar-row { grid-template-columns: 130px 1fr 70px; }
+    }
+  
+    .case-pager { display: flex; justify-content: space-between; gap: 20px; margin: 48px auto 0; padding-top: 24px; border-top: 1px solid var(--line); max-width: min(1120px, calc(100% - 40px)); }
+    .case-pager a { display: grid; gap: 6px; max-width: 48%; color: var(--ink); font-family: var(--serif); font-size: 1.15rem; text-decoration: none; }
+    .case-pager a:last-child { margin-left: auto; text-align: right; }
+    .case-pager a:hover { color: var(--blush-deep); }
+    .case-pager span { color: var(--blush-deep); font-family: var(--sans); font-size: 0.66rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; }
+    .site-footer { margin-top: 56px; padding: 40px 0 48px; border-top: 1px solid var(--line); font-size: 0.92rem; }
+    .site-footer .eyebrow { margin-bottom: 8px; }
+    .site-footer a { color: var(--blush-deep); }
+
+  </style>
+  <link rel="canonical" href="https://haleymaes.github.io/projects/us-retail-forecasting/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Haley Maes" />
+  <meta property="og:url" content="https://haleymaes.github.io/projects/us-retail-forecasting/" />
+  <meta property="og:title" content="U.S. Retail & E-Commerce Forecasting | Haley Maes" />
+  <meta property="og:description" content="Walk-forward monthly revenue forecasting and e-commerce share shift on official U.S. Census MRTS data (USD, 2015–2026)." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="U.S. Retail & E-Commerce Forecasting | Haley Maes" />
+  <meta name="twitter:description" content="Walk-forward monthly revenue forecasting and e-commerce share shift on official U.S. Census MRTS data (USD, 2015–2026)." />
+  <meta name="theme-color" content="#F7F3EF" />
+  <link rel="icon" href="../../assets/hm-icon-32.png" sizes="32x32" type="image/png" />
+  <link rel="icon" href="../../assets/hm-icon-192.png" sizes="192x192" type="image/png" />
+  <link rel="apple-touch-icon" href="../../assets/hm-apple-touch-icon.png" />
+  <link rel="stylesheet" href="../../orbit.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav__inner">
+      <a class="nav__brand" href="../../#work">Haley Maes</a>
+      <span class="nav__tag">Case Study · U.S. Retail &amp; E-Commerce Forecasting (USD)</span>
+    </div>
+  </header>
+
+  <main class="wrap" id="top">
+    <header class="hero">
+      <div class="hero__grid">
+        <div>
+          <p class="eyebrow">U.S. Census Bureau MRTS · Nominal USD</p>
+          <h1>U.S. Retail &amp; E-Commerce Forecasting</h1>
+        </div>
+        <div>
+          <p class="lede">Monthly U.S. retail sales across 141 complete months (January 2015 – September 2026), built from official U.S. Census Bureau Monthly Retail Trade data in nominal U.S. dollars. Walk-forward tested across 24 monthly origins.</p>
+          <ul class="tools"><li>Python</li><li>SQL / SQLite</li><li>Walk-forward backtesting</li><li>Seasonality</li></ul>
+        </div>
+      </div>
+      <dl class="stats" id="kpi-strip"></dl>
+    </header>
+
+    <section class="card card--dark">
+      <div class="card__top">
+        <h2 class="card__title" id="chart-heading">Interactive Forecast Console</h2>
+        <span class="chip">USD · Not Seasonally Adjusted</span>
+      </div>
+      <p class="note">Switch retail categories and forecast scenarios. Every model is scored on the exact same 24 expanding-window origins (Oct 2024 – Sep 2026). The shaded 80% residual interval is published only for horizons 1–3 that were walk-forward tested.</p>
+
+      <div class="controls" id="series-controls" role="group" aria-label="Retail category"></div>
+      <div class="controls controls--sub" id="scenario-controls" role="group" aria-label="Forecast scenario"></div>
+
+      <div class="legend">
+        <span><i style="background:#F7F3EF"></i>Observed monthly sales (last 36 mos)</span>
+        <span><i style="background:#E8A8B3"></i>Selected forecast scenario</span>
+        <span><i style="background:rgba(212,181,149,0.45);height:10px"></i>80% residual interval (h=1–3)</span>
+      </div>
+
+      <div class="chart-box"><svg class="main-chart" id="forecast-svg" viewBox="0 0 880 300" role="img" aria-label="Monthly U.S. retail sales and 6-month forecast"></svg></div>
+      <div class="months" id="month-buttons" role="group" aria-label="Forecast month"></div>
+      <div class="readout">
+        <div><span>Selected forecast month</span><strong id="ro-month">—</strong></div>
+        <div><span>Point forecast</span><strong id="ro-point">—</strong></div>
+        <div><span>80% interval / prior-year base</span><strong id="ro-band">—</strong></div>
+      </div>
+      <p class="fine" id="series-note"></p>
+    </section>
+
+    <div class="split">
+      <section class="card">
+        <div class="card__top">
+          <h2 class="card__title">Walk-Forward Model Backtest</h2>
+          <span class="chip">24 origins · h = 1</span>
+        </div>
+        <p class="note">Expanding-window 1-step evaluation (Oct 2024 – Sep 2026). Lowest MAE wins.</p>
+        <table>
+          <thead><tr><th>Model</th><th>MAE</th><th>RMSE</th><th>wMAPE</th><th>Bias</th></tr></thead>
+          <tbody id="model-tbody"></tbody>
+        </table>
+        <p class="fine">Why global trend-plus-Fourier loses: fitting one linear trend from 2015 through 2026 gets pulled off-level by the 2020–2021 step change, leaving persistent negative bias. Scaling last year’s same month by trailing 12-month YoY momentum adapts to the new baseline while preserving holiday seasonality.</p>
+      </section>
+
+      <section class="card">
+        <div class="card__top">
+          <h2 class="card__title">The E-Commerce Structural Shift</h2>
+          <span class="chip">2015 – 2025</span>
+        </div>
+        <p class="note">E-Commerce &amp; Nonstore (NAICS 4541) as a share of U.S. Retail Trade excluding Food Services (NAICS 44000).</p>
+        <div class="bars" id="share-bars"></div>
+        <p class="fine">Share climbed gradually from 8.9% (2015) to 12.0% (2019), jumped +3.5 percentage points in 2020 to 15.5%, and never reverted—reaching 17.5% in 2025 and 17.9% over the trailing 12 months.</p>
+      </section>
+    </div>
+
+    <div class="split">
+      <section class="card">
+        <div class="card__top">
+          <h2 class="card__title">Category Mix &amp; Trailing YoY Growth</h2>
+          <span class="chip">Oct 2025 – Sep 2026</span>
+        </div>
+        <div class="bars" id="cat-bars"></div>
+        <p class="fine">Trailing 12-month nominal sales across ten major U.S. Census retail &amp; food-service categories.</p>
+      </section>
+
+      <section class="card">
+        <div class="card__top">
+          <h2 class="card__title">Seasonal Index</h2>
+          <span class="chip" id="season-chip">Last 5 complete years</span>
+        </div>
+        <div class="bars" id="season-bars"></div>
+        <p class="fine">Calendar-month average divided by the 60-month average (Oct 2021 – Sep 2026) for the active category above.</p>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="card__top">
+        <h2 class="card__title">Method, Scope &amp; Honest Limits</h2>
+        <span class="chip">Reproducible SQL + Python</span>
+      </div>
+      <div class="points">
+        <div>
+          <h3>Official USD Source</h3>
+          <p>U.S. Census Bureau Monthly Retail Trade Survey (MRTS), Not Seasonally Adjusted, nominal millions of U.S. dollars, retrieved via FRED. All 12 series span January 2015 through September 2026 (141 complete months; zero partial-month distortion).</p>
+        </div>
+        <div>
+          <h3>No Look-Ahead Leakage</h3>
+          <p>At each of the 24 walk-forward origins, every model sees strictly prior months. Trailing YoY ratios and OLS Fourier parameters are refit from scratch at every origin before scoring the next month.</p>
+        </div>
+        <div>
+          <h3>Nominal Sales, Not Profit</h3>
+          <p>MRTS measures nominal retail turnover (unadjusted for CPI inflation) and contains no cost of goods sold, margin, or return-rate lines. Forecast intervals assume normal, unbiased horizon residuals and are not extrapolated past tested horizons (h = 1–3).</p>
+        </div>
+        <div>
+          <h3>Reconciled in SQLite</h3>
+          <p>All raw CSVs load into a normalized SQLite table with ANSI SQL window-function views (<code>LAG()</code>, rolling aggregations, annual completeness checks) verified by automated unit tests.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    U.S. Census Bureau Monthly Retail Trade Survey (MRTS) via Federal Reserve Economic Data (FRED) · Built in Python &amp; SQL · Nominal USD.
+  </footer>
+
+  <script src="data.js"></script>
+  <script>
+    const DATA = window.US_RETAIL_INTEL;
+let activeSid = "MRTSSM44X72USN";
+    let activeScenario = "base";
+    let activeMonthIdx = 0;
+
+    const fmtB = (m) => m >= 1e6 ? "$" + (m / 1e6).toFixed(2) + "T" : "$" + (m / 1e3).toFixed(1) + "B";
+    const fmtM = (m) => (m < 0 ? "-$" : "$") + (Math.abs(m) / 1e3).toFixed(1) + "B";
+    const fmtPct = (v, signed = false) => (signed && v >= 0 ? "+" : "") + (v * 100).toFixed(1) + "%";
+    const MONTH_NAMES = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    const fmtYM = (ym) => { const [y, m] = ym.split("-"); return MONTH_NAMES[+m - 1] + " " + y; };
+
+    function renderKPIs() {
+      const k = DATA.kpis;
+      document.getElementById("kpi-strip").innerHTML = `
+        <div class="stat"><dt>U.S. Retail &amp; Food (T12M)</dt><dd>${fmtB(k.total_retail_food_t12_m)}</dd><small>${fmtPct(k.total_retail_food_yoy, true)} vs prior 12 mos</small></div>
+        <div class="stat"><dt>E-Commerce Sales (T12M)</dt><dd>${fmtB(k.ecommerce_t12_m)}</dd><small>${fmtPct(k.ecommerce_yoy, true)} YoY · fastest major channel</small></div>
+        <div class="stat"><dt>E-Commerce Share of Retail</dt><dd>${(k.ecommerce_share_t12 * 100).toFixed(1)}%</dd><small>Up from ${(k.ecommerce_share_2015 * 100).toFixed(1)}% in 2015</small></div>
+        <div class="stat"><dt>1-Step Forecast Error (Total)</dt><dd>${(k.total_h1_wmape * 100).toFixed(2)}%</dd><small>wMAPE · 24 walk-forward tests</small></div>
+      `;
+    }
+
+    function renderControls() {
+      const sc = document.getElementById("series-controls");
+      sc.innerHTML = DATA.focus_order.map((sid) => {
+        const s = DATA.series[sid];
+        return `<button type="button" data-sid="${sid}" aria-pressed="${sid === activeSid}">${s.name}</button>`;
+      }).join("");
+      sc.querySelectorAll("button").forEach((b) => b.onclick = () => { activeSid = b.dataset.sid; activeMonthIdx = 0; renderAllDynamic(); });
+
+      const s = DATA.series[activeSid];
+      const g = s.eval.growth_scenarios;
+      const scenarios = [
+        ["base", `Base · ${fmtPct(g.t12_yoy, true)} YoY drift`],
+        ["downside", `Downside · ${fmtPct(g.downside_p10_yoy, true)} (p10)`],
+        ["upside", `Upside · ${fmtPct(g.upside_p90_yoy, true)} (p90)`],
+      ];
+      const box = document.getElementById("scenario-controls");
+      box.innerHTML = scenarios.map(([id, label]) =>
+        `<button type="button" data-sc="${id}" aria-pressed="${id === activeScenario}">${label}</button>`
+      ).join("");
+      box.querySelectorAll("button").forEach((b) => b.onclick = () => { activeScenario = b.dataset.sc; renderAllDynamic(); });
+    }
+
+    function renderChart() {
+      const s = DATA.series[activeSid];
+      document.getElementById("chart-heading").textContent = `${s.name} (NAICS ${s.naics}) · Monthly USD`;
+      const hist = s.history.slice(-36);
+      const fwd = s.eval.forward;
+      const scenKey = activeScenario === "base" ? "base" : (activeScenario === "downside" ? "scenario_downside" : "scenario_upside");
+
+      const allVals = [
+        ...hist.map((d) => d.sales_usd_m),
+        ...fwd.map((d) => d[scenKey]),
+        ...fwd.filter((d) => d.interval_published).flatMap((d) => [d.residual_interval_low, d.residual_interval_high]),
+      ];
+      const minV = Math.min(...allVals) * 0.92;
+      const maxV = Math.max(...allVals) * 1.05;
+      const W = 880, H = 300, L = 66, R = 24, T = 20, B = 38;
+      const totalPts = hist.length + fwd.length;
+      const xOf = (i) => L + (W - L - R) * (i / (totalPts - 1));
+      const yOf = (v) => T + (H - T - B) * (1 - (v - minV) / (maxV - minV));
+
+      let grid = "";
+      for (let t = 0; t <= 4; t++) {
+        const val = minV + (maxV - minV) * (t / 4);
+        const y = yOf(val);
+        grid += `<line x1="${L}" y1="${y.toFixed(1)}" x2="${W - R}" y2="${y.toFixed(1)}" stroke="rgba(255,250,244,0.1)" />`;
+        grid += `<text x="${L - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="rgba(247,243,239,0.58)" font-size="11">${fmtB(val)}</text>`;
+      }
+
+      const histPts = hist.map((d, i) => `${xOf(i).toFixed(1)},${yOf(d.sales_usd_m).toFixed(1)}`).join(" ");
+      const fwdPts = [
+        `${xOf(hist.length - 1).toFixed(1)},${yOf(hist[hist.length - 1].sales_usd_m).toFixed(1)}`,
+        ...fwd.map((d, j) => `${xOf(hist.length + j).toFixed(1)},${yOf(d[scenKey]).toFixed(1)}`),
+      ].join(" ");
+
+      const bandFwd = fwd.filter((d) => d.interval_published);
+      const bandTop = [
+        `${xOf(hist.length - 1).toFixed(1)},${yOf(hist[hist.length - 1].sales_usd_m).toFixed(1)}`,
+        ...bandFwd.map((d, j) => `${xOf(hist.length + j).toFixed(1)},${yOf(d.residual_interval_high).toFixed(1)}`),
+      ];
+      const bandBot = [...bandFwd].reverse().map((d, idx) => {
+        const j = bandFwd.length - 1 - idx;
+        return `${xOf(hist.length + j).toFixed(1)},${yOf(d.residual_interval_low).toFixed(1)}`;
+      });
+      const bandPoly = [...bandTop, ...bandBot].join(" ");
+
+      const divX = xOf(hist.length - 1);
+      const selF = fwd[activeMonthIdx];
+      const selX = xOf(hist.length + activeMonthIdx);
+      const selY = yOf(selF[scenKey]);
+
+      let xLabels = "";
+      const allMonths = [...hist.map((d) => d.month), ...fwd.map((d) => d.month)];
+      allMonths.forEach((m, i) => {
+        const isTick = i % 6 === 0 && Math.abs(i - (hist.length - 1)) > 2 && Math.abs(i - (allMonths.length - 1)) > 2;
+        if (isTick || i === hist.length - 1 || i === allMonths.length - 1) {
+          xLabels += `<text x="${xOf(i).toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="rgba(247,243,239,0.6)" font-size="11">${fmtYM(m)}</text>`;
+        }
+      });
+
+      document.getElementById("forecast-svg").innerHTML = `
+        ${grid}
+        <line x1="${divX.toFixed(1)}" y1="${T}" x2="${divX.toFixed(1)}" y2="${H - B}" stroke="rgba(212,181,149,0.45)" stroke-dasharray="4 4" />
+        <polygon points="${bandPoly}" fill="rgba(212,181,149,0.22)" />
+        <polyline points="${histPts}" fill="none" stroke="#F7F3EF" stroke-width="2.4" stroke-linejoin="round" />
+        <polyline points="${fwdPts}" fill="none" stroke="#E8A8B3" stroke-width="2.6" stroke-dasharray="6 5" stroke-linejoin="round" />
+        <circle cx="${selX.toFixed(1)}" cy="${selY.toFixed(1)}" r="5.5" fill="#E8A8B3" stroke="#191716" stroke-width="2" />
+        ${xLabels}
+      `;
+
+      const mb = document.getElementById("month-buttons");
+      mb.innerHTML = fwd.map((d, idx) =>
+        `<button type="button" data-idx="${idx}" aria-pressed="${idx === activeMonthIdx}">${fmtYM(d.month)} (h=${d.horizon})</button>`
+      ).join("");
+      mb.querySelectorAll("button").forEach((b) => b.onclick = () => { activeMonthIdx = +b.dataset.idx; renderChart(); });
+
+      document.getElementById("ro-month").textContent = `${fmtYM(selF.month)} (horizon ${selF.horizon})`;
+      document.getElementById("ro-point").textContent = fmtB(selF[scenKey]);
+      document.getElementById("ro-band").textContent = selF.interval_published
+        ? `${fmtB(selF.residual_interval_low)} to ${fmtB(selF.residual_interval_high)} (80% base band)`
+        : `Prior year (${fmtYM(selF.prior_year_month)}): ${fmtB(selF.prior_year_sales)} · interval unpublished beyond h=3`;
+      document.getElementById("series-note").textContent =
+        `Selected model: ${s.eval.selected_model_label} · 1-step wMAPE ${(s.eval.models_h1[s.eval.selected_model].wmape * 100).toFixed(2)}% across 24 origins (${s.eval.backtest_window}).`;
+    }
+
+    function renderModels() {
+      const s = DATA.series[activeSid];
+      const win = s.eval.selected_model;
+      document.getElementById("model-tbody").innerHTML = DATA.model_order.map((m) => {
+        const row = s.eval.models_h1[m];
+        return `<tr class="${m === win ? "is-winner" : ""}">
+          <td>${DATA.model_labels[m]}</td>
+          <td>${fmtB(row.mae)}</td>
+          <td>${fmtB(row.rmse)}</td>
+          <td>${(row.wmape * 100).toFixed(2)}%</td>
+          <td>${fmtM(row.bias)}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    function renderSeason() {
+      const s = DATA.series[activeSid];
+      document.getElementById("season-chip").textContent = `${s.name} · 5-yr avg`;
+      const maxIdx = Math.max(...s.seasonal.map((r) => r.seasonal_index));
+      document.getElementById("season-bars").innerHTML = s.seasonal.map((r) => {
+        const pct = (r.seasonal_index / maxIdx) * 100;
+        const hi = r.seasonal_index >= 1.1;
+        return `<div class="bar-row">
+          <span>${MONTH_NAMES[r.cal_month - 1]}</span>
+          <div class="bar-track"><div class="bar-fill ${hi ? "bar-fill--accent" : ""}" style="width:${pct.toFixed(1)}%"></div></div>
+          <span class="bar-val">${r.seasonal_index.toFixed(2)}×</span>
+        </div>`;
+      }).join("");
+    }
+
+    function renderStatic() {
+      const maxShare = Math.max(...DATA.ecommerce_share.map((r) => r.share));
+      document.getElementById("share-bars").innerHTML = DATA.ecommerce_share.map((r) => {
+        const pct = (r.share / maxShare) * 100;
+        const accent = r.year >= 2020;
+        return `<div class="bar-row">
+          <span>${r.label}</span>
+          <div class="bar-track"><div class="bar-fill ${accent ? "bar-fill--accent" : ""}" style="width:${pct.toFixed(1)}%"></div></div>
+          <span class="bar-val">${(r.share * 100).toFixed(1)}%</span>
+        </div>`;
+      }).join("");
+
+      const maxCat = Math.max(...DATA.categories.map((c) => c.t12_usd_m));
+      document.getElementById("cat-bars").innerHTML = DATA.categories.map((c) => {
+        const pct = (c.t12_usd_m / maxCat) * 100;
+        const accent = c.naics === "4541";
+        return `<div class="bar-row">
+          <span>${c.name}</span>
+          <div class="bar-track"><div class="bar-fill ${accent ? "bar-fill--accent" : ""}" style="width:${pct.toFixed(1)}%"></div></div>
+          <span class="bar-val">${fmtB(c.t12_usd_m)} (${fmtPct(c.yoy, true)})</span>
+        </div>`;
+      }).join("");
+    }
+
+    function renderAllDynamic() {
+      renderControls();
+      renderChart();
+      renderModels();
+      renderSeason();
+    }
+
+    renderKPIs();
+    renderStatic();
+    renderAllDynamic();
+  </script>
+
+  <nav class="case-pager wrap" aria-label="More case studies">
+    <a href="../ar-tracker.html"><span>Previous · 01</span>Accounts Receivable Aging Analysis</a>
+    <a href="../transaction-anomaly.html"><span>Next · 03</span>Transaction Anomaly Detection</a>
+  </nav>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p class="eyebrow">Let’s work together</p>
+      <p><a href="../../">Haley Maes</a> · <a href="mailto:haleymykellemaes@gmail.com">haleymykellemaes@gmail.com</a></p>
+    </div>
+  </footer>
+</body>
+</html>

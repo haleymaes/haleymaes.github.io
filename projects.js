@@ -41,21 +41,21 @@
     {
       id: "02",
       slot: "l2",
-      title: "Revenue Intelligence & Forecasting",
-      label: ["Revenue Intelligence", "& Forecasting"],
-      kicker: "Forecasting · Revenue analysis",
+      title: "U.S. Retail & E-Commerce Forecasting",
+      label: ["U.S. Retail", "& E-Commerce Forecasting"],
+      kicker: "SQL · Python · Forecasting",
       tools: ["SQL", "Python", "Forecasting"],
-      summary: "Monthly net sales for a UK online wholesaler. Same month last year was the best forecast: 8.4% error over 12 backtests.",
-      description: "Using the same month last year beat three alternatives, with 8.4% weighted absolute percentage error across 12 one-month backtests.",
-      href: "projects/revenue-intelligence/",
+      summary: "Monthly U.S. retail sales, e-commerce share shift, and walk-forward forecasting. Trailing YoY drift beat three fancier models.",
+      description: "Monthly U.S. retail sales, e-commerce share shift, and walk-forward forecasting on Census MRTS data. Trailing YoY drift beat three fancier models: 1.61% forecast error across 24 origins tested.",
+      href: "projects/us-retail-forecasting/",
       preview: {
         kind: "area",
-        caption: "Monthly net sales (£), Dec 2009 – Nov 2011",
-        format: { prefix: "£", scale: 1e6, suffix: "M", decimals: 1 },
-        ticks: [0.5e6, 1e6, 1.5e6],
-        axis: [[0, "Dec 09"], [6, "Jun 10"], [12, "Dec 10"], [18, "Jun 11"], [23, "Nov 11"]],
-        values: [778069, 604589, 523808, 751969, 636011, 606335, 669763, 615619, 660881, 841130, 1067260, 1392728,
-          757330, 578814, 499163, 678980, 480039, 730872, 723533, 676574, 700256, 1009869, 1059341, 1423253]
+        caption: "Monthly retail & food services sales ($), Oct 2024 – Sep 2026",
+        format: { prefix: "$", scale: 1e6, suffix: "M", decimals: 0 },
+        ticks: [650e6, 700e6, 750e6],
+        axis: [[0, "Oct 24"], [6, "Apr 25"], [12, "Oct 25"], [18, "Apr 26"], [23, "Sep 26"]],
+        values: [691772, 694948, 754951, 629000, 605151, 698449, 696120, 723761, 688978, 715687, 715547, 680630,
+          712145, 704758, 780707, 640890, 625789, 727278, 722302, 760550, 741344, 749221, 751781, 728961]
       }
     },
     {
@@ -102,22 +102,22 @@
     {
       id: "05",
       slot: "r2",
-      title: "Student Performance Risk Analysis",
-      label: ["Student", "Performance Risk"],
-      kicker: "SQL · Risk segmentation",
-      tools: ["PostgreSQL", "Window functions", "Cohorts"],
-      summary: "A PostgreSQL study of 6,607 students: ranked risk drivers, behavioral cohorts and an early-warning queue.",
-      description: "A PostgreSQL study of 6,607 students: ranked risk drivers, behavioral cohorts and an advising early-warning queue.",
-      href: "projects/student-performance-sql.html",
+      title: "Budget vs. Actuals & Variance Analysis",
+      label: ["Budget vs. Actuals", "& Variance Analysis"],
+      kicker: "SQL · Python · Budget variance",
+      tools: ["SQL", "Python", "Budget variance"],
+      summary: "Municipal budget reconciliation, mid-year revisions, and department variance. $24.6B in unbudgeted utility spend isolated before scoring variance.",
+      description: "Municipal budget reconciliation, mid-year revisions, and department variance on Los Angeles open data. Nine major General Fund departments ran over adopted budget five years in a row (FY2022–FY2026).",
+      href: "projects/budget-variance-analysis/",
       preview: {
         kind: "hbars",
-        caption: "Exam-score gap, top vs bottom tier (points)",
-        format: { decimals: 2, prefix: "+" },
+        caption: "FY2026 actual vs adopted, repeat overrun departments (%)",
+        format: { suffix: "%", decimals: 1 },
         items: [
-          { label: "Attendance", value: 6.02 },
-          { label: "Hours studied", value: 4.56 },
-          { label: "Resources", value: 1.89 },
-          { label: "Prior scores", value: 1.8 }
+          { label: "General Services", value: 25.5 },
+          { label: "Fire", value: 10.2 },
+          { label: "Non-Dept. General", value: 6.2 },
+          { label: "Liability Claims", value: 5.5 }
         ]
       }
     },
