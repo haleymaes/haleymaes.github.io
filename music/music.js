@@ -339,10 +339,15 @@
   function card() {
     const el = document.querySelector("[data-music-card]");
     if (!el) return;
-    el.querySelector("[data-music-desc]").textContent =
-      `${n(o.songs)} songs saved since ${o.first_year}, loaded into SQLite and queried. Country is ${pct(country.pct_of_library)} of my library and ${pct(country.pct_of_plays)} of what I play.`;
+    // With the play-by-play loaded, the card leads with it and uses the alarm-free #1.
+    const top = L && trueTop.find((r) => r.true_rank === 1);
+    el.querySelector("[data-music-desc]").textContent = L
+      ? `${n(o.songs)} saved songs and ${n(lo.listens)} plays since ${lo.first_day.slice(0, 4)}, loaded into SQLite and checked against Replay. Country is ${pct(country.pct_of_library)} of my library and ${pct(country.pct_of_plays)} of what I play.`
+      : `${n(o.songs)} songs saved since ${o.first_year}, loaded into SQLite and queried. Country is ${pct(country.pct_of_library)} of my library and ${pct(country.pct_of_plays)} of what I play.`;
     const stats = el.querySelector("[data-music-stats]");
-    [["Top artist", artists[0].artist], ["On repeat", `“${songs[0].name}”, ${n(songs[0].plays)} plays`], ["Never played", `${pct(o.pct_never_played)} of the library`]]
+    (L
+      ? [["Top artist", artists[0].artist], ["On repeat, alarms out", `“${top.song}”, ${n(top.plays)} plays`], ["Half my skips", `within ${med.median_seconds} seconds`]]
+      : [["Top artist", artists[0].artist], ["On repeat", `“${songs[0].name}”, ${n(songs[0].plays)} plays`], ["Never played", `${pct(o.pct_never_played)} of the library`]])
       .forEach(([k, v]) => stats.append(h("div", {}, h("dt", {}, k), h("dd", {}, v))));
     el.querySelector("[data-music-chart]").replaceChildren(pairedBars(mix.slice(0, 4), { width: 460, labelW: 112, compact: true }));
   }
