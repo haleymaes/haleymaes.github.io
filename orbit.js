@@ -8,7 +8,7 @@
  *             meets the bottom edge. Nodes start at their reference positions and
  *             are nudged, if needed, until no label touches the copy, the card,
  *             the portrait or another node.
- *   stacked   below 1240px or on upright screens (CSS does the work): name,
+ *   stacked   below 1000px or on upright screens (CSS does the work): name,
  *             headline, portrait. The orbit is hidden; the six studies are
  *             listed once, in the work grid below.
  *
@@ -37,7 +37,7 @@
   const role = hero.querySelector(".stage__role");
   const NS = "http://www.w3.org/2000/svg";
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const stacked = window.matchMedia("(max-width: 1239px), (max-aspect-ratio: 13/10)");
+  const stacked = window.matchMedia("(max-width: 999px), (max-aspect-ratio: 13/10)");
   const FEATURED = PROJECTS.find((p) => p.featured) || PROJECTS[0];
 
   /* ----- The reference composition, in artboard units ----- */
@@ -439,7 +439,31 @@
     // (min font sizes make it relatively taller on small screens); then it rises,
     // but never into the navigation.
     const r3 = SLOTS.r3, r3Top = oy + (r3.dot[1] + r3.label.top) * sc;
-    const cardY = clamp(r3Top - 22 - card.offsetHeight, oy + 160 * sc, oy + CARD.y * sc);
+    // Narrow desktops and 4:3 screens (under 1300px) have no room for study 05 between
+    // the hair and the card, so the card drops to the lower right and studies 04-06
+    // stack, in order and evenly spaced, between the navigation and the card.
+    const narrow = W < 1300;
+    const cardY = narrow
+      ? Math.max(oy + 160 * sc, H - 24 - card.offsetHeight)
+      : clamp(r3Top - 22 - card.offsetHeight, oy + 160 * sc, oy + CARD.y * sc);
+    const dotAt = {};
+    if (narrow) {
+      // How far each node's box reaches above and below its dot.
+      const reach = (key) => {
+        const n = bySlot[key], lh = n.btn.offsetHeight, sl = SLOTS[key].label;
+        const ly = sl.top != null ? sl.top * sc : sl.bottom * sc - lh;
+        return { up: Math.max(12, -ly), down: Math.max(12, ly + lh) };
+      };
+      const [a, b, c] = ["r1", "r2", "r3"].map(reach);
+      const y1 = 150 * sc + 12 + a.up;
+      const y3 = cardY - 20 - c.down;
+      const free = (y3 - c.up) - (y1 + a.down) - (b.up + b.down);
+      if (free >= 20) {
+        dotAt.r1 = [P(SLOTS.r1.dot)[0], y1];
+        dotAt.r2 = [P(SLOTS.r2.dot)[0], y1 + a.down + free / 2 + b.up];
+        dotAt.r3 = [P(SLOTS.r3.dot)[0], y3];
+      }
+    }
     card.style.left = r1(cardX) + "px";
     card.style.top = r1(cardY) + "px";
     const cardBox = { left: cardX, top: cardY, right: cardX + cw, bottom: cardY + card.offsetHeight };
@@ -489,7 +513,7 @@
     // Place each node at its reference spot, then nudge it to the nearest clear spot.
     const placed = [];
     nodes.forEach((n) => {
-      const [dx, dy] = P(n.slot.dot);
+      const [dx, dy] = dotAt[n.p.slot] || P(n.slot.dot);
       const lw = n.btn.offsetWidth, lh = n.btn.offsetHeight;
       const lx = n.slot.label.x * sc;
       const ly = n.slot.label.top != null ? n.slot.label.top * sc : n.slot.label.bottom * sc - lh;
@@ -508,7 +532,7 @@
       if (!ok(dx, dy)) {
         let found = null;
         const away = n.slot.side === "left" ? -1 : 1;
-        for (let r = 6; r <= 200 && !found; r += 6) {
+        for (let r = 6; r <= 360 && !found; r += 6) {
           for (const [ux, uy] of [[away, 0], [0, 1], [0, -1], [away, 1], [away, -1], [-away, 0], [-away, 1], [-away, -1]]) {
             const x = dx + ux * r, y = dy + uy * r;
             if (ok(x, y)) { found = [x, y]; break; }
@@ -525,7 +549,9 @@
       n.btn.style.top = r1(n.y + ly) + "px";
       n.btn.style.setProperty("--dot-x", r1(-lx) + "px");
       n.btn.style.setProperty("--dot-y", r1(-ly) + "px");
-      n.shift = [n.x - dx, n.y - dy];
+      // Curves bend with the node, measured from its reference spot.
+      const ref = P(n.slot.dot);
+      n.shift = [n.x - ref[0], n.y - ref[1]];
     });
 
     // Curves follow their nodes.

@@ -354,9 +354,17 @@ a { color: inherit; }
 /* Charts use the page's three colours only: ink, ivory and blush. */
 .card .viz { --viz-ink: var(--card-ink); --viz-muted: var(--card-muted); --viz-grid: rgba(246, 239, 234, 0.12); --viz-bar: rgba(232, 182, 175, 0.3); --viz-hi: var(--card-rose); --viz-area: var(--card-rose); --viz-line: var(--card-rose); --viz-dot: var(--card-ink); }
 
+/* Narrow desktops and 4:3 screens (1000-1299px): a slimmer card without the
+   description, so the right-hand studies keep room beside it. */
+@media (min-width: 1000px) and (max-width: 1299px) and (min-aspect-ratio: 13/10) {
+  .card { width: 240px; padding: 18px 18px 16px; }
+  .card__title { font-size: 19px; }
+  .card__desc { display: none; }
+}
+
 /* ----- 5. Stacked layout: phones, upright tablets, narrow windows ----- */
 
-@media (max-width: 1239px), (max-aspect-ratio: 13/10) {
+@media (max-width: 999px), (max-aspect-ratio: 13/10) {
   .hero {
     --s: 0.6;
     --u: 0.6px;
@@ -805,6 +813,63 @@ h2 { margin: 0; font: 400 clamp(2.4rem, 4.6vw, 4rem)/1.04 var(--serif); letter-s
 .otc__media--chart.viz .viz-small { fill: var(--card-muted); }
 .otc__media--chart.viz .viz-bar--base { fill: none; stroke: var(--card-rose); stroke-width: 1; }
 
+/* Folders: the four names become file-folder tabs along the top, cream and blush in
+   turn, and the chosen one opens into its folder. The folders behind peek out below. */
+.otc--folders { --cream: #FAF5F0; --cream-2: #E6D9CC; --pink: #F2DAD6; --pink-2: #E7C3BD; }
+.js .otc--folders { display: block; padding-top: 0; border-top: 0; }
+.js .otc--folders .otc__tabs { flex-direction: row; align-items: flex-end; gap: 0; padding: 0 0 0 clamp(14px, 2vw, 26px); }
+.otc--folders .otc__tab {
+  --f: var(--cream-2);
+  display: block;
+  position: relative;
+  z-index: 0;
+  width: auto;
+  flex: none;
+  margin: 0 -8px 0 0;
+  padding: 15px clamp(22px, 2.6vw, 38px) 13px;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font: 500 clamp(11px, 0.95vw, 13px)/1.2 var(--sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translateY(5px);
+  transition: transform 0.3s var(--ease), color 0.2s ease;
+}
+.otc--folders .otc__tab:nth-of-type(even) { --f: var(--pink-2); }
+/* The tab's shape: a rounded trapezoid, drawn behind the label. */
+.otc--folders .otc__tab::before,
+.otc--folders .otc__tab[aria-selected="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: auto;
+  height: auto;
+  margin: 0;
+  border-radius: 12px 12px 0 0;
+  background: var(--f);
+  transform: perspective(70px) rotateX(5deg);
+  transform-origin: 50% 100%;
+  transition: background-color 0.3s ease;
+}
+.otc--folders .otc__tab:hover { color: var(--ink); transform: translateY(2px); }
+.otc--folders .otc__tab[aria-selected="true"] { --f: var(--cream); z-index: 2; color: var(--ink); background: none; transform: none; }
+.otc--folders .otc__tab:nth-of-type(even)[aria-selected="true"] { --f: var(--pink); }
+.otc--folders .otc__tab:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 10px 10px 0 0; }
+.js .otc--folders .otc__panel {
+  position: relative;
+  z-index: 1;
+  padding: clamp(26px, 3.6vw, 52px);
+  border-radius: 4px 18px 18px 18px;
+  background: var(--cream);
+  box-shadow: 0 12px 0 -5px var(--pink-2), 0 24px 0 -10px var(--cream-2), 0 30px 40px -26px rgba(21, 18, 19, 0.28);
+}
+.js .otc--folders .otc__panel:nth-of-type(even) { background: var(--pink); box-shadow: 0 12px 0 -5px var(--cream-2), 0 24px 0 -10px var(--pink-2), 0 30px 40px -26px rgba(21, 18, 19, 0.28); }
+/* On a pink folder the photo's square turns cream, so it still stands apart. */
+.otc--folders .otc__panel:nth-of-type(even) .otc__media:not(.otc__media--chart) { background: radial-gradient(120% 95% at 28% 18%, #FFFDFB 0%, #F8EFE9 55%, #EEDFD6 100%); }
+
 /* Narrower: the picture moves under the text. Phones: the four names sit two by two above the panel. */
 @media (max-width: 1100px) {
   .otc__panel { grid-template-columns: minmax(0, 1fr); }
@@ -823,6 +888,15 @@ h2 { margin: 0; font: 400 clamp(2.4rem, 4.6vw, 4rem)/1.04 var(--serif); letter-s
   .otc__media { aspect-ratio: 1 / 1; }
   .otc__media--chart { aspect-ratio: auto; }
   .otc__media--chart.viz text, .otc__media--chart.viz .viz-label { font-size: 14px; }
+}
+@media (max-width: 760px) {
+  /* Phones: the folder tabs scroll sideways if they run out of room. */
+  .js .otc--folders .otc__tabs { display: flex; overflow-x: auto; padding: 8px 0 0 10px; scrollbar-width: none; }
+  .js .otc--folders .otc__tabs::-webkit-scrollbar { display: none; }
+  .otc--folders .otc__tab { padding: 13px 18px 11px; font-size: 11px; letter-spacing: 0.12em; }
+  .otc--folders .otc__tab::before, .otc--folders .otc__tab[aria-selected="true"]::before { height: auto; width: auto; margin: 0; }
+  .js .otc--folders .otc__panel { padding: 24px 20px; border-radius: 4px 14px 14px 14px; }
+  .otc--folders .otc__tab-long { display: none; }   /* "Replay" alone, so all four tabs fit */
 }
 
 /* Contact: name, one line on the roles wanted, then labelled details that read at a glance. */
@@ -852,7 +926,7 @@ h2 { margin: 0; font: 400 clamp(2.4rem, 4.6vw, 4rem)/1.04 var(--serif); letter-s
 .orbit-intro [data-intro], .orbit-intro .node__dot, .orbit-intro .node__num, .orbit-intro .node__title, .orbit-intro .orbit-lines { opacity: 0; }
 
 /* Scrolling eases the hero away (desktop); orbit.js sets --p from 0 to 1. */
-@media (min-width: 1240px) and (min-aspect-ratio: 13/10) {
+@media (min-width: 1000px) and (min-aspect-ratio: 13/10) {
   /* Moved per layer (not on .stage) so the curves stay between the disc and the photo. */
   .stage__portrait { transform: translate3d(0, calc(var(--p, 0) * -34px), 0); }
   .stage__disc { transform: translate(-50%, calc(-50% + var(--p, 0) * -20px)); }
