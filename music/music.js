@@ -9,8 +9,10 @@
 
   const D = window.MUSIC_DATA;
   if (!D) return;
-  const Q = (name) => D.queries[name];
-  const rows = (name) => Q(name).rows.map((r) => Object.fromEntries(Q(name).columns.map((c, i) => [c, r[i]])));
+  const L = window.LISTENING_DATA;   // part two: the play-by-play export (listening-data.js)
+  const Q = (name, src = D) => src.queries[name];
+  const rows = (name, src = D) => Q(name, src).rows.map((r) => Object.fromEntries(Q(name, src).columns.map((c, i) => [c, r[i]])));
+  const lrows = (name) => rows(name, L);
   const NS = "http://www.w3.org/2000/svg";
   const n = (v) => Number(v).toLocaleString("en-US");
   const pct = (v) => `${Number(v).toFixed(Number.isInteger(v) ? 0 : 1)}%`;
@@ -101,25 +103,87 @@
       ` A duet only counts if nobody on it gets my plays anywhere else.`
   };
 
+  /* ----- Part two: the play-by-play, in words ----- */
+
+  const LF = {};
+  let lo, recon, sonos, nov26, yearsAll, hours, days, speed, med, shuf, shufYears, BUCKETS, alarm, alarmSongs, trueTop;
+  if (L) {
+    lo = lrows("listening_overview")[0];
+    recon = lrows("vs_replay");
+    sonos = lrows("sonos")[0];
+    nov26 = lrows("november")[0];
+    yearsAll = lrows("minutes_by_year_all");
+    hours = lrows("by_hour");
+    days = lrows("by_weekday");
+    speed = lrows("skip_speed");
+    med = lrows("skip_median")[0];
+    shuf = lrows("shuffle");
+    shufYears = lrows("shuffle_by_year");
+    alarm = lrows("alarm_summary")[0];
+    alarmSongs = lrows("alarm_songs");
+    trueTop = lrows("true_top");
+    BUCKETS = { 1: "0–5s", 2: "5–10s", 3: "10–30s", 4: "30s–1m", 5: "1–2m", 6: "2m+" };
+
+    const worst = Math.max(...recon.map((r) => Math.abs(r.pct_diff)));
+    const closest = recon.reduce((x, r) => (Math.abs(r.pct_diff) < Math.abs(x.pct_diff) ? r : x));
+    const full = yearsAll.filter((r) => r.months === 12);
+    const best = yearsAll.reduce((x, r) => (r.minutes > x.minutes ? r : x));
+    const ranked = [...yearsAll].sort((x, y) => y.minutes - x.minutes);
+    const latest = yearsAll[yearsAll.length - 1];
+    const wd = (i) => ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][i];
+    const topDay = days.reduce((x, r) => (r.pct_of_minutes > x.pct_of_minutes ? r : x));
+    const lowDay = days.reduce((x, r) => (r.pct_of_minutes < x.pct_of_minutes ? r : x));
+    const lowHour = hours.reduce((x, r) => (r.pct_of_minutes < x.pct_of_minutes ? r : x));
+    const afternoon = Math.round(hours.filter((r) => r.hour >= 13 && r.hour <= 16).reduce((t, r) => t + r.pct_of_minutes, 0) * 10) / 10;
+    const clock = (hr) => `${hr % 12 || 12} ${hr < 12 ? "am" : "pm"}`;
+    const on = shuf.find((r) => r.mode === "Shuffle on"), off = shuf.find((r) => r.mode === "Shuffle off");
+    const peakSkip = shufYears.reduce((x, r) => (r.skip_rate > x.skip_rate ? r : x));
+    const lastYear = shufYears[shufYears.length - 1];
+    const lastDay = new Date(lo.last_day + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric" });
+
+    LF.lede = `Apple’s privacy export logs ${n(lo.listens)} finished plays from ${monthName(lo.first_day)} to ${monthName(lo.last_day)}, about ${n(lo.hours)} hours, including songs I never saved. These six questions need the play-by-play: when it started, how long it ran, and how it ended.`;
+    LF.vs_replay = `Before trusting ${n(lo.listens)} plays, I checked them against Replay. After one fix, every year lands within ${pct(worst)} of Apple’s own count; ${closest.period} is off by ${pct(Math.abs(closest.pct_diff))}. The fix: in February 2026 a Sonos speaker logged ${n(sonos.plays_capped)} plays as running past the end of the song, the longest for ${sonos.longest_logged_hours} hours, which put the month at ${n(sonos.logged_minutes)} minutes. Capped at each song’s length, February is ${n(sonos.capped_minutes)}; Replay says ${n(sonos.replay_minutes)}. November is only partly in the export, which stops on November ${Number(nov26.last_play.slice(8,10))}, but its pace projects the month to ${n(nov26.projected_minutes)} minutes. Replay says ${n(nov26.replay_minutes)}.`;
+    LF.minutes_by_year_all = `The Replay totals on this page start in 2023. The export reaches back to ${monthName(lo.first_day, { month: "long", year: "numeric" })}, and it moves the record: ${best.year} was my biggest year, at ${n(best.minutes)} minutes, about ${(best.minutes / 365 / 60).toFixed(1)} hours a day.` +
+      (ranked[1] === latest ? ` ${latest.year} is second, with ${n(latest.minutes)} minutes through ${lastDay}.` : "");
+    LF.by_hour = `Afternoons are mine: 1 to 5 pm is ${pct(afternoon)} of all my listening. ${wd(topDay.weekday)} is the biggest day (${pct(topDay.pct_of_minutes)}), ${wd(lowDay.weekday)} the smallest (${pct(lowDay.pct_of_minutes)}), and the quietest hour is ${clock(lowHour.hour)} (${pct(lowHour.pct_of_minutes)}).`;
+    LF.skip_speed = `When I skip, I skip fast. Half of my ${n(lo.skips)} skips happen within ${med.median_seconds} seconds, and ${pct(speed[0].pct_of_skips)} inside the first five. Only ${pct(med.pct_after_halfway)} come after the halfway point, so most skips are a flip past the song, not a verdict on it.`;
+    const a1 = alarmSongs[0], top = trueTop.find((r) => r.true_rank === 1);
+    const fell = trueTop.find((r) => r.song === a1.song);
+    const at = (hm) => { const [hh, mm] = hm.split(":").map(Number); return `${hh % 12 || 12}:${String(mm).padStart(2, "0")} ${hh < 12 ? "am" : "pm"}`; };
+    LF.true_top = `Some of my most-played songs got there by waking me up. A play counts as an alarm when the same song started at the same minute between 4 and 10 am on at least three mornings, usually ended by a pause, plus each time it rang again right after. That’s ${n(alarm.alarm_plays)} plays on ${n(alarm.mornings)} mornings, across ${["", "one", "two", "three", "four", "five", "six"][alarm.songs] || n(alarm.songs)} songs, led by “${tidy(a1.song)}” (${n(a1.alarm_plays)}, most often at ${at(a1.usual_time)}).` +
+      ` Counting only plays of 30 seconds or more, with the alarms out, “${tidy(top.song)}” is still my #1 (${n(top.plays)} plays), but “${tidy(fell.song)}” falls from #${fell.alarm_rank} to #${fell.true_rank}.`;
+    LF.shuffle = `With shuffle on, I skip ${pct(on.skip_rate)} of songs; with it off, ${pct(off.skip_rate)}, less than half as often. My skip rate peaked at ${pct(peakSkip.skip_rate)} in ${peakSkip.year}, the year ${pct(peakSkip.pct_shuffled)} of my plays were shuffled, and fell to ${pct(lastYear.skip_rate)} in ${lastYear.year} as shuffle dropped to ${pct(Math.round(lastYear.pct_shuffled))}.`;
+  }
+
+  // Point the library questions at the alarms where they show up.
+  if (L) {
+    const alarmNames = new Set(alarmSongs.map((r) => r.song));
+    const inTop = songs.filter((r) => alarmNames.has(r.name));
+    const words = ["", "One", "Two", "Three", "Four", "Five"];
+    if (inTop.length) FINDINGS.top_songs += ` ${inTop.length === 1 ? `“${tidy(inTop[0].name)}” is` : `${words[inTop.length] || inTop.length} of these, ${inTop.map((r) => `“${tidy(r.name)}”`).join(" and ")}, are`} also my alarm${inTop.length === 1 ? "" : "s"}; question 15 takes the alarms out.`;
+    if (alarmNames.has(ext.shortest.name)) FINDINGS.song_length += ` (That one was an alarm, it turns out; see question 15.)`;
+  }
+
   /* ----- Charts ----- */
 
-  // Two bars per genre family: share of the library vs share of plays.
-  function pairedBars(list, { width = 560, labelW = 150, compact = false } = {}) {
-    const row = compact ? 34 : 40, top = 26, max = Math.max(...list.flatMap((r) => [r.pct_of_library, r.pct_of_plays]));
+  // Two bars per row: by default, each genre family's share of the library vs share of plays.
+  function pairedBars(list, { width = 560, labelW = 150, compact = false, label = "genre_family", a = "pct_of_library", b = "pct_of_plays",
+    aName = "Share of library", bName = "Share of plays", legendGap = 130, max = Math.max(...list.flatMap((r) => [r[a], r[b]])) } = {}) {
+    const row = compact ? 34 : 40, top = 26;
     const span = width - labelW - 56;
-    const el = svg(width, top + list.length * row, "Share of library vs share of plays by genre: " + list.map((r) => `${r.genre_family} ${r.pct_of_library}% of library, ${r.pct_of_plays}% of plays`).join("; "));
+    const el = svg(width, top + list.length * row, `${aName} vs ${bName.toLowerCase()}: ` + list.map((r) => `${r[label]} ${r[a]}% and ${r[b]}%`).join("; "));
     s("rect", { class: "viz-bar viz-bar--base", x: labelW + 0.5, y: 4.5, width: 9, height: 9, rx: 2 }, el);
-    text(el, labelW + 16, 13, "Share of library");
-    s("rect", { class: "viz-bar viz-bar--hi", x: labelW + 130, y: 4, width: 10, height: 10, rx: 2 }, el);
-    text(el, labelW + 146, 13, "Share of plays");
+    text(el, labelW + 16, 13, aName);
+    s("rect", { class: "viz-bar viz-bar--hi", x: labelW + legendGap, y: 4, width: 10, height: 10, rx: 2 }, el);
+    text(el, labelW + legendGap + 16, 13, bName);
     list.forEach((r, i) => {
       const y = top + i * row;
-      text(el, 0, y + 15, r.genre_family, { class: "viz-label" });
-      const w1 = (r.pct_of_library / max) * span, w2 = (r.pct_of_plays / max) * span;
+      text(el, 0, y + 15, String(r[label]), { class: "viz-label" });
+      const w1 = (r[a] / max) * span, w2 = (r[b] / max) * span;
       s("rect", { class: "viz-bar viz-bar--base", x: labelW + 0.5, y: y + 2.5, width: Math.max(2, w1 - 1), height: 9, rx: 2 }, el);
-      text(el, labelW + w1 + 6, y + 11, pct(r.pct_of_library), { class: "viz-small" });
+      text(el, labelW + w1 + 6, y + 11, pct(r[a]), { class: "viz-small" });
       s("rect", { class: "viz-bar viz-bar--hi", x: labelW, y: y + 15, width: Math.max(2, w2), height: 10, rx: 2 }, el);
-      text(el, labelW + w2 + 6, y + 24, pct(r.pct_of_plays), { class: "viz-value" });
+      text(el, labelW + w2 + 6, y + 24, pct(r[b]), { class: "viz-value" });
     });
     return el;
   }
@@ -136,7 +200,7 @@
     return el;
   }
 
-  function columns(list, key, labelKey, { width = 560, height = 200, hiWhen = () => false, labelEvery = 1, fmt = n, showValues = false } = {}) {
+  function columns(list, key, labelKey, { width = 560, height = 200, hiWhen = () => false, labelEvery = 1, fmt = n, showValues = false, hiLabels = true } = {}) {
     const base = height - 22, top = showValues ? 18 : 8, max = Math.max(...list.map((r) => r[key]));
     const slot = width / list.length, bw = Math.min(34, slot * 0.66);
     const el = svg(width, height, list.map((r) => `${r[labelKey]}: ${fmt(r[key])}`).join(", "));
@@ -145,8 +209,8 @@
       const cx = slot * (i + 0.5), bh = r[key] ? Math.max(2, (r[key] / max) * (base - top)) : 0;
       const hi = hiWhen(r);
       if (bh) s("rect", { class: "viz-bar" + (hi ? " viz-bar--hi" : ""), x: cx - bw / 2, y: base - bh, width: bw, height: bh, rx: 2 }, el);
-      if (showValues || hi) text(el, cx, base - bh - 6, fmt(r[key]), { class: "viz-value", "text-anchor": "middle" });
-      if (i % labelEvery === 0 || hi || i === list.length - 1) text(el, cx, height - 4, String(r[labelKey]).replace(/^(\d{4})$/, "$1"), { "text-anchor": "middle", class: hi ? "viz-value" : null });
+      if (showValues || (hi && hiLabels)) text(el, cx, base - bh - 6, fmt(r[key]), { class: "viz-value", "text-anchor": "middle" });
+      if (i % labelEvery === 0 || (hi && hiLabels) || (hiLabels && i === list.length - 1)) text(el, cx, height - 4, String(r[labelKey]).replace(/^(\d{4})$/, "$1"), { "text-anchor": "middle", class: hi ? "viz-value" : null });
     });
     return el;
   }
@@ -164,6 +228,22 @@
         return h("tr", {}, h("th", { scope: "row" }, monthName(`2000-${mm}`, { month: "short" })),
           years.map((y) => { const a = by[`${y}-${mm}`]; return h("td", {}, a ? h("span", { class: `mp-chip mp-chip--${tone(a)}` }, a) : h("span", { class: "mp-chip mp-chip--empty" }, h("span", { "aria-hidden": "true" }, "–"), h("span", { class: "orbit-sr" }, "not yet"))); }));
       })));
+  }
+
+  // Export vs Replay, one row per period, plus February 2026 before and after the cap.
+  function reconTable() {
+    const sign = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + pct(Math.abs(v));
+    return h("table", { class: "mp-recon" },
+      h("caption", { class: "orbit-sr" }, "Listening minutes in the export compared with Replay"),
+      h("thead", {}, h("tr", {}, ["", "Export", "Replay", "Gap"].map((c) => h("th", { scope: "col" }, c)))),
+      h("tbody", {},
+        recon.map((r) => h("tr", {}, h("th", { scope: "row" }, r.period), h("td", {}, n(r.export_minutes)), h("td", {}, n(r.replay_minutes)), h("td", { class: "mp-recon__gap" }, sign(r.pct_diff)))),
+        h("tr", { class: "mp-recon__bad" }, h("th", { scope: "row" }, "Feb 2026, as logged"), h("td", {}, n(sonos.logged_minutes)), h("td", {}, n(sonos.replay_minutes)),
+          h("td", { class: "mp-recon__gap" }, "+" + n(Math.round((sonos.logged_minutes / sonos.replay_minutes - 1) * 100)) + "%")),
+        h("tr", {}, h("th", { scope: "row" }, "Feb 2026, capped"), h("td", {}, n(sonos.capped_minutes)), h("td", {}, n(sonos.replay_minutes)),
+          h("td", { class: "mp-recon__gap" }, sign(Math.round((sonos.capped_minutes / sonos.replay_minutes - 1) * 1000) / 10))),
+        h("tr", {}, h("th", { scope: "row" }, "Nov 2026, projected"), h("td", {}, n(nov26.projected_minutes)), h("td", {}, n(nov26.replay_minutes)),
+          h("td", { class: "mp-recon__gap" }, sign(Math.round((nov26.projected_minutes / nov26.replay_minutes - 1) * 1000) / 10)))));
   }
 
   function figure(chart, caption) {
@@ -199,17 +279,47 @@
       },
       one_hit_wonders: () => h("ol", { class: "mp-songs" }, wonders.map((r) => h("li", {}, h("span", { class: "mp-songs__name" }, r.name), h("span", { class: "mp-songs__artist" }, r.artist), h("span", { class: "mp-songs__plays" }, n(r.plays) + " plays"))))
     };
+    if (L) Object.assign(charts, {
+      vs_replay: () => figure(reconTable(), `Listening minutes. Replay is typed in from the app; the export is summed from every play. November’s export row is ${n(nov26.export_minutes)} minutes over ${nov26.days_covered} days, scaled to 30.`),
+      minutes_by_year_all: () => figure(columns(yearsAll.map((r) => ({ ...r, label: r.months < 12 ? `${r.year}*` : String(r.year) })), "minutes", "label",
+        { showValues: true, hiWhen: (r) => r.minutes === Math.max(...yearsAll.map((x) => x.minutes)), height: 210 }),
+        `Listening minutes per year. *2020 starts in ${monthName(lo.first_day, { month: "long" })}; 2026 runs to ${new Date(lo.last_day + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric" })}.`),
+      by_hour: () => h("div", { class: "mp-skips" },
+        figure(columns(hours.map((r) => ({ ...r, label: `${r.hour % 12 || 12} ${r.hour < 12 ? "am" : "pm"}` })), "pct_of_minutes", "label",
+          { fmt: pct, labelEvery: 3, hiLabels: false, hiWhen: (r) => r.hour >= 13 && r.hour <= 16, height: 190 }), "Share of listening minutes by hour of the day, local time. 1–5 pm in black."),
+        figure(hbars([1, 2, 3, 4, 5, 6, 0].map((d) => ({ ...days.find((r) => r.weekday === d), label: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d] })),
+          "pct_of_minutes", "label", pct, { labelW: 110 }), "Share of listening minutes by day of the week.")),
+      skip_speed: () => figure(columns(speed.map((r) => ({ ...r, label: BUCKETS[r.bucket] })), "pct_of_skips", "label",
+        { fmt: pct, showValues: true, hiWhen: (r) => r.bucket === 1, height: 200 }), "Share of skips by how far into the song I was."),
+      true_top: () => h("div", { class: "mp-skips" },
+        figure(h("ol", { class: "mp-songs" }, trueTop.filter((r) => r.true_rank <= 10).map((r) => h("li", {},
+          h("span", { class: "mp-songs__name" }, tidy(r.song)),
+          h("span", { class: "mp-songs__artist" }, [r.artist, alarmSongs.some((a) => a.song === r.song) ? `#${r.alarm_rank} with the alarms in` : null].filter(Boolean).join(" · ")),
+          h("span", { class: "mp-songs__plays" }, n(r.plays) + " plays")))), "Plays of 30 seconds or more since August 2020, alarms removed."),
+        figure(hbars(alarmSongs.map((r) => ({ ...r, label: tidy(r.song) })), "alarm_plays", "label", n, { hi: 1, labelW: 190 }), "Alarm plays by song.")),
+      shuffle: () => h("div", { class: "mp-skips" },
+        figure(hbars(shuf, "skip_rate", "mode", pct, { hi: 1, labelW: 110, max: Math.max(...shufYears.map((r) => r.pct_shuffled)) }), "Skip rate: the share of plays I skipped forward."),
+        figure(pairedBars(shufYears, { label: "year", a: "pct_shuffled", b: "skip_rate", aName: "Share shuffled", bName: "Skip rate", labelW: 60, legendGap: 120, max: 100 }),
+          "Each year: how much I shuffled, and how much I skipped."))
+    });
 
     document.querySelectorAll("[data-q]").forEach((sec) => {
       const name = sec.dataset.q;
+      const listening = sec.dataset.source === "listening";
+      if (listening && !L) { sec.hidden = true; return; }
       const finding = sec.querySelector("[data-finding]");
-      if (finding && FINDINGS[name]) finding.textContent = FINDINGS[name];
+      const words = listening ? LF : FINDINGS;
+      if (finding && words[name]) finding.textContent = words[name];
       const slot = sec.querySelector("[data-chart]");
       if (slot && charts[name]) slot.replaceChildren(charts[name]());
-      sec.querySelectorAll("[data-sql]").forEach((code) => { code.textContent = Q(code.dataset.sql || name).sql; });
+      sec.querySelectorAll("[data-sql]").forEach((code) => { code.textContent = Q(code.dataset.sql || name, listening ? L : D).sql; });
     });
     const clean = document.querySelector("[data-sql='clean']");
     if (clean) clean.textContent = Q("clean").sql;
+    const lclean = document.querySelector("[data-sql='listening_clean']");
+    if (lclean && L) lclean.textContent = Q("clean", L).sql;
+    const lede = document.querySelector("[data-part-lede]");
+    if (lede && L) lede.textContent = LF.lede;
     document.querySelectorAll("[data-exported]").forEach((el) => { el.textContent = new Date(D.exported + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }); });
 
     // Listen along: one Apple Music player, four Replay playlists.

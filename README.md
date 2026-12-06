@@ -29,3 +29,9 @@ To refresh it after a new export from the Music app (File → Library → Export
 python3 music/build_music_data.py Library.xml music/analysis.sql music/music-data.js
 ```
 
+Part two (questions 10–14) comes from Apple's privacy export (privacy.apple.com → Apple Media Services information). `listening.sql` holds those questions, and `build_listening_data.py` loads `Apple Music Play Activity.csv` without IP addresses, locations, device IDs or account numbers and rewrites `listening-data.js`:
+
+```bash
+python3 music/build_listening_data.py "Apple Music Play Activity.csv" music/listening.sql music/listening-data.js
+```
+

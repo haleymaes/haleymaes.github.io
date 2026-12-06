@@ -5,14 +5,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>SELECT * FROM Replay | Haley Maes</title>
-  <meta name="description" content="A personal SQL project: 13,118 songs from my Apple Music library, loaded into SQLite and queried for what I save, what I play and what I skip." />
+  <meta name="description" content="A personal SQL project: my Apple Music library and six years of play-by-play history, loaded into SQLite and queried for what I save, what I play, when I listen and how fast I skip." />
   <!-- Link previews (iMessage, LinkedIn, Slack, etc.): the homepage hero as a 1200×630 card. -->
   <link rel="canonical" href="https://haleymaes.github.io/music/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Haley Maes" />
   <meta property="og:url" content="https://haleymaes.github.io/music/" />
   <meta property="og:title" content="SELECT * FROM Replay | Haley Maes" />
-  <meta property="og:description" content="A personal SQL project: 13,118 songs from my Apple Music library, loaded into SQLite and queried for what I save, what I play and what I skip." />
+  <meta property="og:description" content="A personal SQL project: my Apple Music library and six years of play-by-play history, loaded into SQLite and queried for what I save, what I play, when I listen and how fast I skip." />
   <meta property="og:image" content="https://haleymaes.github.io/assets/share-card.jpg" />
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
@@ -20,7 +20,7 @@
   <meta property="og:image:alt" content="Haley Maes, data analyst: black-and-white portrait on a pink disc, ringed by her six numbered case studies, with the headline Finding signals in the noise." />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="SELECT * FROM Replay | Haley Maes" />
-  <meta name="twitter:description" content="A personal SQL project: 13,118 songs from my Apple Music library, loaded into SQLite and queried for what I save, what I play and what I skip." />
+  <meta name="twitter:description" content="A personal SQL project: my Apple Music library and six years of play-by-play history, loaded into SQLite and queried for what I save, what I play, when I listen and how fast I skip." />
   <meta name="twitter:image" content="https://haleymaes.github.io/assets/share-card.jpg" />
   <meta name="twitter:image:alt" content="Haley Maes, data analyst: black-and-white portrait on a pink disc, ringed by her six numbered case studies, with the headline Finding signals in the noise." />
   <meta name="theme-color" content="#F7F3EF" />
@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500&family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" />
   <link rel="stylesheet" href="../orbit.css?v=20261125b" />
-  <link rel="stylesheet" href="music.css?v=20261125b" />
+  <link rel="stylesheet" href="music.css?v=20261205" />
 </head>
 <body class="orbit-page music-page">
   <a class="skip" href="#main">Skip to content</a>
@@ -53,8 +53,8 @@
       <div class="wrap">
         <p class="eyebrow">Off the clock · Personal data project</p>
         <h1>SELECT * FROM Replay</h1>
-        <p class="mp-sub">My Apple Music library, in SQL</p>
-        <p class="mp-lede">I exported my Apple Music library, every song I’ve saved since 2007, loaded it into SQLite and asked it what I actually listen to.</p>
+        <p class="mp-sub">My Apple Music library and every play, in SQL</p>
+        <p class="mp-lede">I exported my Apple Music library, every song I’ve saved since 2007, loaded it into SQLite and asked it what I actually listen to. Then I asked Apple for the play-by-play: every play since 2020, with when it started, how long it ran and how it ended.</p>
         <ul class="mp-tools" aria-label="Tools"><li>SQL</li><li>SQLite</li><li>Python</li></ul>
         <dl class="mp-stats" data-stats></dl>
       </div>
@@ -169,6 +169,88 @@
       <details class="wrap mp-sql"><summary>View the SQL</summary><pre><code data-sql></code></pre></details>
     </section>
 
+    <div class="mp-part">
+      <div class="wrap">
+        <p class="eyebrow">Part two · Every play</p>
+        <h2>The play-by-play</h2>
+        <p class="mp-lede" data-part-lede></p>
+      </div>
+    </div>
+
+    <section class="mp-q" data-q="vs_replay" data-source="listening" aria-labelledby="q10">
+      <div class="wrap mp-q__grid">
+        <div class="mp-q__text">
+          <p class="mp-q__num">10</p>
+          <h2 id="q10">Checking the export against Replay</h2>
+          <p class="mp-aside">And one very long Sonos song.</p>
+          <p class="mp-finding" data-finding></p>
+        </div>
+        <div class="mp-q__chart" data-chart></div>
+      </div>
+      <details class="wrap mp-sql"><summary>View the SQL</summary><pre><code data-sql></code></pre><pre><code data-sql="sonos"></code></pre><pre><code data-sql="november"></code></pre></details>
+    </section>
+
+    <section class="mp-q" data-q="minutes_by_year_all" data-source="listening" aria-labelledby="q11">
+      <div class="wrap mp-q__grid">
+        <div class="mp-q__text">
+          <p class="mp-q__num">11</p>
+          <h2 id="q11">Every year since 2020</h2>
+          <p class="mp-finding" data-finding></p>
+        </div>
+        <div class="mp-q__chart" data-chart></div>
+      </div>
+      <details class="wrap mp-sql"><summary>View the SQL</summary><pre><code data-sql></code></pre></details>
+    </section>
+
+    <section class="mp-q" data-q="by_hour" data-source="listening" aria-labelledby="q12">
+      <div class="wrap mp-q__grid">
+        <div class="mp-q__text">
+          <p class="mp-q__num">12</p>
+          <h2 id="q12">When I listen</h2>
+          <p class="mp-finding" data-finding></p>
+        </div>
+        <div class="mp-q__chart" data-chart></div>
+      </div>
+      <details class="wrap mp-sql"><summary>View the SQL</summary><pre><code data-sql></code></pre><pre><code data-sql="by_weekday"></code></pre></details>
+    </section>
+
+    <section class="mp-q" data-q="skip_speed" data-source="listening" aria-labelledby="q13">
+      <div class="wrap mp-q__grid">
+        <div class="mp-q__text">
+          <p class="mp-q__num">13</p>
+          <h2 id="q13">How fast I skip</h2>
+          <p class="mp-finding" data-finding></p>
+        </div>
+        <div class="mp-q__chart" data-chart></div>
+      </div>
+      <details class="wrap mp-sql"><summary>View the SQL</summary><pre><code data-sql></code></pre><pre><code data-sql="skip_median"></code></pre></details>
+    </section>
+
+    <section class="mp-q" data-q="shuffle" data-source="listening" aria-labelledby="q14">
+      <div class="wrap mp-q__grid">
+        <div class="mp-q__text">
+          <p class="mp-q__num">14</p>
+          <h2 id="q14">Shuffle on, skip on</h2>
+          <p class="mp-finding" data-finding></p>
+        </div>
+        <div class="mp-q__chart" data-chart></div>
+      </div>
+      <details class="wrap mp-sql"><summary>View the SQL</summary><pre><code data-sql></code></pre><pre><code data-sql="shuffle_by_year"></code></pre></details>
+    </section>
+
+    <section class="mp-q" data-q="true_top" data-source="listening" aria-labelledby="q15">
+      <div class="wrap mp-q__grid">
+        <div class="mp-q__text">
+          <p class="mp-q__num">15</p>
+          <h2 id="q15">The songs I wake up to</h2>
+          <p class="mp-aside">And my true most played.</p>
+          <p class="mp-finding" data-finding></p>
+        </div>
+        <div class="mp-q__chart" data-chart></div>
+      </div>
+      <details class="wrap mp-sql"><summary>View the SQL</summary><pre><code data-sql="alarm"></code></pre><pre><code data-sql="alarm_songs"></code></pre><pre><code data-sql></code></pre></details>
+    </section>
+
     <section class="mp-method" aria-labelledby="method-title">
       <div class="wrap mp-method__grid">
         <h2 id="method-title">How I built it</h2>
@@ -177,6 +259,9 @@
           <p>Apple tags songs with more than 100 genre labels, including duplicates such as “Hip-Hop/Rap”, “Hip Hop/Rap”, “Hip-Hop” and “Rap”. A view groups them into seven families before any question is asked.</p>
           <details class="mp-sql mp-sql--inline"><summary>View the cleaning step</summary><pre><code data-sql="clean"></code></pre></details>
           <p><strong>What the numbers are, and aren’t.</strong> Play and skip counts are Apple’s running totals for songs in my library, as of the export on <span data-exported></span>. Songs I streamed without saving aren’t here; Replay covers those, and questions 04 and 05 come from Replay, typed in from the app. “Hours” multiplies plays by song length, so it assumes every play ran to the end.</p>
+          <p><strong>Part two</strong> comes from a different file. Apple’s privacy export (privacy.apple.com) logs every play since August 2020 with its start time, how long it actually ran, how it ended and whether shuffle was on, saved songs or not. That file also carries IP addresses, locations, device IDs and account numbers; a second script, <code>build_listening_data.py</code>, keeps ten columns and none of those. Only finished plays count, each in my local time and capped at the song’s length.</p>
+          <details class="mp-sql mp-sql--inline"><summary>View the cleaning step</summary><pre><code data-sql="listening_clean"></code></pre></details>
+          <p>Before answering anything from it, I checked its yearly minutes against Replay (question 10). After the cap they agree within 1% every year, which is why the two sources can sit on one page.</p>
         </div>
       </div>
     </section>
@@ -216,6 +301,7 @@
   </footer>
 
   <script src="music-data.js"></script>
+  <script src="listening-data.js"></script>
   <script src="music.js"></script>
 </body>
 </html>
