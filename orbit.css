@@ -813,9 +813,9 @@ h2 { margin: 0; font: 400 clamp(2.4rem, 4.6vw, 4rem)/1.04 var(--serif); letter-s
 .otc__media--chart.viz .viz-small { fill: var(--card-muted); }
 .otc__media--chart.viz .viz-bar--base { fill: none; stroke: var(--card-rose); stroke-width: 1; }
 
-/* Folders: the four names become file-folder tabs along the top, cream and blush in
+/* Folders: the five names become file-folder tabs along the top, cream and blush in
    turn, and the chosen one opens into its folder. The folders behind peek out below. */
-.otc--folders { --cream: #FAF5F0; --cream-2: #E6D9CC; --pink: #F2DAD6; --pink-2: #E7C3BD; }
+.otc--folders { --cream: #FFFDFA; --cream-2: #EDE2D6; --pink: #F2DAD6; --pink-2: #E7C3BD; }
 .js .otc--folders { display: block; padding-top: 0; border-top: 0; }
 .js .otc--folders .otc__tabs { flex-direction: row; align-items: flex-end; gap: 0; padding: 0 0 0 clamp(14px, 2vw, 26px); }
 .otc--folders .otc__tab {
@@ -858,6 +858,16 @@ h2 { margin: 0; font: 400 clamp(2.4rem, 4.6vw, 4rem)/1.04 var(--serif); letter-s
 .otc--folders .otc__tab[aria-selected="true"] { --f: var(--cream); z-index: 2; color: var(--ink); background: none; transform: none; }
 .otc--folders .otc__tab:nth-of-type(even)[aria-selected="true"] { --f: var(--pink); }
 .otc--folders .otc__tab:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 10px 10px 0 0; }
+/* The first folder, "Off the clock", has the section heading written on its front. */
+.js .otc--folders { margin-top: clamp(8px, 2vw, 24px); }
+.js .otc--folders .otc__tabs { position: relative; z-index: 1; }
+.otc__heading { margin: 0 0 clamp(28px, 4vw, 48px); }
+.js .otc--folders .otc__panel--cover.is-active { display: flex; align-items: flex-end; min-height: clamp(260px, 30vw, 420px); }
+.js .otc--folders .otc__panel--cover .otc__heading { max-width: 12ch; margin: 0; font-size: clamp(3rem, 7vw, 6.6rem); line-height: 0.98; }
+/* Tablets and narrow windows: slimmer tabs, so the four stay in one row. */
+@media (max-width: 1100px) {
+  .otc--folders .otc__tab { padding: 14px 18px 12px; font-size: 11px; letter-spacing: 0.12em; }
+}
 .js .otc--folders .otc__panel {
   position: relative;
   z-index: 1;
@@ -891,12 +901,12 @@ h2 { margin: 0; font: 400 clamp(2.4rem, 4.6vw, 4rem)/1.04 var(--serif); letter-s
 }
 @media (max-width: 760px) {
   /* Phones: the folder tabs scroll sideways if they run out of room. */
-  .js .otc--folders .otc__tabs { display: flex; overflow-x: auto; padding: 8px 0 0 10px; scrollbar-width: none; }
-  .js .otc--folders .otc__tabs::-webkit-scrollbar { display: none; }
-  .otc--folders .otc__tab { padding: 13px 18px 11px; font-size: 11px; letter-spacing: 0.12em; }
+  .js .otc--folders .otc__panel--cover { min-height: 300px; }
+  .js .otc--folders .otc__tabs { display: flex; padding: 0 0 0 4px; }
+  .otc--folders .otc__tab { padding: 13px 9px 11px; font-size: 10.5px; letter-spacing: 0.05em; }
   .otc--folders .otc__tab::before, .otc--folders .otc__tab[aria-selected="true"]::before { height: auto; width: auto; margin: 0; }
   .js .otc--folders .otc__panel { padding: 24px 20px; border-radius: 4px 14px 14px 14px; }
-  .otc--folders .otc__tab-long { display: none; }   /* "Replay" alone, so all four tabs fit */
+  .otc--folders .otc__tab-long { display: none; }   /* "Replay" alone, so all five tabs fit */
 }
 
 /* Contact: name, one line on the roles wanted, then labelled details that read at a glance. */

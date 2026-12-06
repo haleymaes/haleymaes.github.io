@@ -43,7 +43,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" />
   <link rel="preload" as="image" href="assets/haley-headshot.webp" fetchpriority="high" />
-  <link rel="stylesheet" href="orbit.css?v=20261206" />
+  <link rel="stylesheet" href="orbit.css?v=20261206k" />
 </head>
 <body class="orbit-page">
   <a class="skip" href="#work">Skip to work</a>
@@ -132,24 +132,27 @@
     </section>
     <section class="clock" id="off-the-clock" aria-labelledby="clock-title">
       <div class="wrap">
-        <header class="section-head">
-          <p class="eyebrow">Off the clock</p>
-          <h2 id="clock-title">Life outside the spreadsheet.</h2>
-        </header>
-        <!-- Off the clock: the list on the left picks the panel (text in the middle, picture on the right); off-the-clock.js.
-             Without JavaScript the list is hidden and all four panels show in turn. -->
+        <!-- Off the clock: five folders in a row. The first, "Off the clock", has the section
+             heading written on its front; the tabs pick which folder is in front (off-the-clock.js).
+             Without JavaScript the tabs are hidden and every folder shows in turn. -->
         <div class="otc otc--folders" data-otc>
-          <div class="otc__tabs" role="tablist" aria-label="Off the clock" aria-orientation="vertical">
-            <button class="otc__tab" type="button" role="tab" id="otc-tab-music" aria-controls="otc-music" aria-selected="true"><span class="otc__tab-long">SELECT * FROM </span>Replay</button>
+          <div class="otc__tabbar">
+          <div class="otc__tabs" role="tablist" aria-label="Off the clock" aria-orientation="horizontal">
+            <button class="otc__tab" type="button" role="tab" id="otc-tab-cover" aria-controls="otc-cover" aria-selected="true">Off the clock</button>
+            <button class="otc__tab" type="button" role="tab" id="otc-tab-music" aria-controls="otc-music" aria-selected="false" tabindex="-1"><span class="otc__tab-long">SELECT * FROM </span>Replay</button>
             <button class="otc__tab" type="button" role="tab" id="otc-tab-boxing" aria-controls="otc-boxing" aria-selected="false" tabindex="-1">Boxing</button>
             <button class="otc__tab" type="button" role="tab" id="otc-tab-running" aria-controls="otc-running" aria-selected="false" tabindex="-1">Running</button>
             <button class="otc__tab" type="button" role="tab" id="otc-tab-piano" aria-controls="otc-piano" aria-selected="false" tabindex="-1">Piano</button>
           </div>
+          </div>
+
+          <section class="otc__panel otc__panel--cover is-active" id="otc-cover" role="tabpanel" aria-labelledby="otc-tab-cover" tabindex="0">
+            <h2 class="otc__heading" id="clock-title">Life outside the spreadsheet.</h2>
+          </section>
 
           <!-- The Apple Music project: figures from music/music-data.js, drawn by music/music.js. -->
-          <section class="otc__panel is-active" id="otc-music" role="tabpanel" aria-labelledby="otc-tab-music" data-music-card>
+          <section class="otc__panel" id="otc-music" role="tabpanel" aria-labelledby="otc-tab-music" data-music-card>
             <div class="otc__text">
-              <p class="otc__kicker">Personal data project</p>
               <h3 class="otc__title otc__title--long">SELECT * FROM Replay</h3>
               <p class="otc__sub">My Apple Music library and every play, in SQL</p>
               <p class="otc__body otc__body--small" data-music-desc></p>
@@ -207,6 +210,6 @@
   <script src="music/music.js?v=20261205"></script>
   <script src="projects.js?v=20261205"></script>
   <script src="orbit.js?v=20261206"></script>
-  <script src="off-the-clock.js?v=20261206"></script>
+  <script src="off-the-clock.js?v=20261206e"></script>
 </body>
 </html>
