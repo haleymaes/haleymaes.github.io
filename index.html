@@ -43,7 +43,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" />
   <link rel="preload" as="image" href="assets/haley-headshot.webp" fetchpriority="high" />
-  <link rel="stylesheet" href="orbit.css?v=20261125b" />
+  <link rel="stylesheet" href="orbit.css?v=20261205c" />
 </head>
 <body class="orbit-page">
   <a class="skip" href="#work">Skip to work</a>
@@ -83,7 +83,8 @@
     <section class="orbit" aria-label="Case studies" data-orbit>
       <p class="orbit__head" aria-hidden="true">Six case studies</p>
       <ol class="orbit__nodes" data-orbit-nodes></ol>
-      <article class="card" id="orbit-card" data-card aria-labelledby="orbit-card-title" data-intro="card"></article>
+      <p class="orbit__prompt" data-intro="prompt"><span class="orbit__prompt-dot" aria-hidden="true"></span>Tap a point to explore</p>
+      <article class="card" id="orbit-card" data-card aria-labelledby="orbit-card-title" aria-live="polite" aria-atomic="true" data-intro="card"></article>
       <p class="orbit-sr" role="status" data-orbit-status></p>
     </section>
   </header>
@@ -204,7 +205,7 @@
   <script src="music/music-data.js?v=20261125"></script>
   <script src="music/music.js?v=20261125"></script>
   <script src="projects.js?v=20261205"></script>
-  <script src="orbit.js?v=20261125"></script>
+  <script src="orbit.js?v=20261205c"></script>
   <script src="off-the-clock.js?v=20261125"></script>
 </body>
 </html>

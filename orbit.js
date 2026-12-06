@@ -75,6 +75,20 @@
     { from: "r2", to: "r3", c1: [1215, 585], c2: [1228, 680], owners: ["r2", "r3"], kind: "dotted" }
   ];
   const SPARKLES = [[372, 574, 9], [1112, 566, 8], [262, 548, 5]];
+  // Mobile constellation: two gently tilted editorial orbital rings around Haley's portrait.
+  const MOBILE_RINGS = [
+    { id: "a", rot: -10, rxScale: 1, ryScale: 0.96, start: -90 },
+    { id: "b", rot: 10, rxScale: 0.98, ryScale: 0.98, start: -70 }
+  ];
+  const MOBILE_NODES = {
+    l1: { ring: "a", angle: -132 },
+    l2: { ring: "b", angle: 172 },
+    l3: { ring: "a", angle: 158 },
+    r1: { ring: "b", angle: -48 },
+    r2: { ring: "a", angle: 8 },
+    r3: { ring: "b", angle: 22 }
+  };
+  const MOBILE_SPARKLES = [["a", -64, 6.5], ["b", 132, 5.5], ["a", 48, 5.5]];
   // Left and right edges of the cut-out photo: [y, left, right] as fractions of the
   // image. Below the shoulders the sides are feathered, so the edge is the fade.
   const SILHOUETTE = [[0, 0.44, 0.44], [0.01, 0.34, 0.45], [0.02, 0.29, 0.5], [0.04, 0.28, 0.57], [0.06, 0.25, 0.61],
@@ -102,8 +116,69 @@
     return el;
   }
   const r1 = (n) => Math.round(n * 10) / 10;
+  const rad = (deg) => (deg * Math.PI) / 180;
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const hit = (a, b, pad = 0) => a.left < b.right + pad && a.right > b.left - pad && a.top < b.bottom + pad && a.bottom > b.top - pad;
+
+  function ellipsePoint(cx, cy, rx, ry, rotDeg, angleDeg) {
+    const a = rad(angleDeg), r = rad(rotDeg);
+    const ca = Math.cos(a), sa = Math.sin(a);
+    const cr = Math.cos(r), sr = Math.sin(r);
+    return [
+      cx + rx * ca * cr - ry * sa * sr,
+      cy + rx * ca * sr + ry * sa * cr
+    ];
+  }
+  function ellipsePath(cx, cy, rx, ry, rotDeg, startDeg = -90) {
+    const p0 = ellipsePoint(cx, cy, rx, ry, rotDeg, startDeg);
+    const p1 = ellipsePoint(cx, cy, rx, ry, rotDeg, startDeg + 180);
+    return `M${r1(p0[0])} ${r1(p0[1])}A${r1(rx)} ${r1(ry)} ${rotDeg} 1 1 ${r1(p1[0])} ${r1(p1[1])}A${r1(rx)} ${r1(ry)} ${rotDeg} 1 1 ${r1(p0[0])} ${r1(p0[1])}`;
+  }
+  function ellipseArc(cx, cy, rx, ry, rotDeg, a0, a1) {
+    const p0 = ellipsePoint(cx, cy, rx, ry, rotDeg, a0);
+    const p1 = ellipsePoint(cx, cy, rx, ry, rotDeg, a1);
+    const large = Math.abs(a1 - a0) > 180 ? 1 : 0;
+    const sweep = a1 > a0 ? 1 : 0;
+    return `M${r1(p0[0])} ${r1(p0[1])}A${r1(rx)} ${r1(ry)} ${rotDeg} ${large} ${sweep} ${r1(p1[0])} ${r1(p1[1])}`;
+  }
+  function sparklePath(cx, cy, r) {
+    const w = r * 0.24;
+    return `M${r1(cx)} ${r1(cy - r)}Q${r1(cx + w)} ${r1(cy - w)} ${r1(cx + r)} ${r1(cy)}Q${r1(cx + w)} ${r1(cy + w)} ${r1(cx)} ${r1(cy + r)}Q${r1(cx - w)} ${r1(cy + w)} ${r1(cx - r)} ${r1(cy)}Q${r1(cx - w)} ${r1(cy - w)} ${r1(cx)} ${r1(cy - r)}Z`;
+  }
+
+  function extractMetric(p) {
+    const pv = p.preview;
+    if (!pv) return null;
+    if (pv.kind === "pair" && pv.items && pv.items.length >= 2) {
+      const f = pv.format || { suffix: pv.unit || "", decimals: 1 };
+      return { value: `${fmt(pv.items[0].value, f)} → ${fmt(pv.items[1].value, f)}`, note: pv.caption };
+    }
+    if (pv.kind === "area" && pv.values && pv.values.length) {
+      const f = pv.format || {};
+      const peak = Math.max(...pv.values);
+      if (f.scale === 1e6 && f.suffix === "M" && peak >= 1e5 && peak < 1e6) {
+        return { value: `${f.prefix || ""}${(peak / 1e3).toFixed(0)}B peak`, note: pv.caption };
+      }
+      return { value: `${fmt(peak, f)} peak`, note: pv.caption };
+    }
+    if (pv.kind === "bars" && pv.items && pv.items.length) {
+      const top = pv.items[pv.items.length - 1];
+      const f = pv.format || { suffix: pv.unit || "", decimals: 1 };
+      return { value: `${fmt(top.value, f)}`, note: `${top.label} · ${pv.caption}` };
+    }
+    if (pv.kind === "change" && pv.items && pv.items.length) {
+      const first = pv.items[0];
+      const f = pv.format || { suffix: "%", decimals: 0 };
+      return { value: `${fmt(first.value, f)}`, note: `${first.label} · ${pv.caption}` };
+    }
+    if (pv.kind === "hbars" && pv.items && pv.items.length) {
+      const first = pv.items[0];
+      const f = pv.format || { suffix: "%", decimals: 0 };
+      const prefix = !f.prefix && f.suffix === "%" && first.value > 0 ? "+" : "";
+      return { value: `${prefix}${fmt(first.value, f)}`, note: `${first.label} · ${pv.caption}` };
+    }
+    return null;
+  }
 
   function fmt(v, f = {}) {
     const scale = f.scale || 1;
@@ -195,10 +270,10 @@
 
   const nodes = PROJECTS.map((p) => {
     const slot = SLOTS[p.slot];
-    const btn = h("button", { class: "node", type: "button", "aria-pressed": "false", "aria-controls": "orbit-card", "data-id": p.id, "data-slot": p.slot },
+    const btn = h("button", { class: "node", type: "button", "aria-label": `${p.id}: ${p.title}`, "aria-pressed": "false", "aria-controls": "orbit-card", "data-id": p.id, "data-slot": p.slot },
       h("span", { class: "node__dot", "aria-hidden": "true" }, h("i", { class: "node__halo" })),
-      h("span", { class: "node__num" }, p.id),
-      h("span", { class: "node__title" }, p.label.map((line, k) => [k ? " " : null, h("span", {}, line)]))
+      h("span", { class: "node__num", "aria-hidden": "true" }, p.id),
+      h("span", { class: "node__title", "aria-hidden": "true" }, p.label.map((line, k) => [k ? " " : null, h("span", {}, line)]))
     );
     list.append(h("li", {}, btn));
     return { p, slot, btn, dot: btn.querySelector(".node__dot"), x: 0, y: 0, box: null };
@@ -206,11 +281,16 @@
   const bySlot = Object.fromEntries(nodes.map((n) => [n.p.slot, n]));
 
   function cardBody(p, isFeatured) {
+    const metric = extractMetric(p);
     return h("div", { class: "card__body" },
       h("p", { class: "card__top" },
         h("span", { class: "card__label" }, isFeatured ? "Featured project" : "Case study"),
+        h("span", { class: "card__kicker" }, p.kicker),
         h("span", { class: "card__num", "aria-hidden": "true" }, p.id)),
       h("h2", { class: "card__title", id: "orbit-card-title" }, p.title),
+      metric ? h("div", { class: "card__metric" },
+        h("strong", { class: "card__stat" }, metric.value),
+        h("span", { class: "card__stat-note" }, metric.note)) : null,
       h("p", { class: "card__desc" }, p.summary || p.description),
       h("figure", { class: "card__viz viz", style: "margin-inline:0;margin-bottom:0" }, chart(p.preview), h("figcaption", { class: "card__caption" }, p.preview.caption)),
       h("ul", { class: "card__tools", "aria-label": "Tools" }, p.tools.map((t) => h("li", {}, t))),
@@ -235,13 +315,29 @@
 
   /* ----- Curves ----- */
 
+  const desktopGroup = s("g", { class: "orbit-desktop" }, svg);
   const curveEls = CURVES.map((c) => {
     const cls = "curve" + (c.kind ? ` curve--${c.kind}` : "");
-    const path = s("path", { class: cls, pathLength: c.kind === "dotted" ? null : 1 }, svg);
-    const flow = c.kind ? null : s("path", { class: "curve-flow", pathLength: 1 }, svg);
+    const path = s("path", { class: cls, pathLength: c.kind === "dotted" ? null : 1 }, desktopGroup);
+    const flow = c.kind ? null : s("path", { class: "curve-flow", pathLength: 1 }, desktopGroup);
     return { ...c, path, flow };
   });
-  const sparkEls = SPARKLES.map(() => s("path", { class: "sparkle" }, svg));
+  const sparkEls = SPARKLES.map(() => s("path", { class: "sparkle" }, desktopGroup));
+
+  const mobileGroup = s("g", { class: "orbit-mobile" }, svg);
+  const mobRingEls = MOBILE_RINGS.map((r) => ({
+    ...r,
+    path: s("path", { class: "mob-ring", "data-ring": r.id, pathLength: 1 }, mobileGroup)
+  }));
+  const mobRingById = Object.fromEntries(mobRingEls.map((r) => [r.id, r]));
+  const mobDottedRing = s("path", { class: "mob-ring mob-ring--dotted" }, mobileGroup);
+  const mobArcEls = PROJECTS.map((p) => {
+    const cfg = MOBILE_NODES[p.slot] || MOBILE_NODES.l1;
+    const path = s("path", { class: "mob-arc", "data-slot": p.slot, pathLength: 1 }, mobileGroup);
+    const flow = s("path", { class: "mob-flow", "data-slot": p.slot, pathLength: 1 }, mobileGroup);
+    return { slot: p.slot, ring: cfg.ring, angle: cfg.angle, path, flow };
+  });
+  const mobSparkEls = MOBILE_SPARKLES.map(() => s("path", { class: "sparkle" }, mobileGroup));
 
   /* ----- Layout ----- */
 
@@ -265,9 +361,50 @@
       hero.style.removeProperty("--ox");
       hero.style.removeProperty("--oy");
       ["x", "y", "w", "h"].forEach((k) => hero.style.removeProperty(`--stage-${k}`));
-      nodes.forEach((n) => { n.btn.style.left = n.btn.style.top = ""; });
       card.style.left = card.style.top = "";
-      geo = { mode, W, H };
+
+      const mW = hero.clientWidth, mH = hero.clientHeight;
+      const st = layoutBox(stage);
+      const sw = st.right - st.left, sh = st.bottom - st.top;
+      const cx = mW / 2;
+      const cy = st.top + sh * 0.45;
+      const rx = Math.min(sw * 0.65, mW / 2 - 30);
+      const ry = sh * 0.47;
+
+      svg.setAttribute("viewBox", `0 0 ${mW} ${mH}`);
+      mobRingEls.forEach((r) => {
+        r.rx = rx * r.rxScale;
+        r.ry = ry * r.ryScale;
+        r.path.setAttribute("d", ellipsePath(cx, cy, r.rx, r.ry, r.rot, r.start));
+      });
+      mobDottedRing.setAttribute("d", ellipsePath(cx, cy, rx * 0.88, ry * 0.88, -3, -90));
+
+      nodes.forEach((n) => {
+        const cfg = MOBILE_NODES[n.p.slot] || MOBILE_NODES.l1;
+        const ring = mobRingById[cfg.ring];
+        const [nx, ny] = ellipsePoint(cx, cy, ring.rx, ring.ry, ring.rot, cfg.angle);
+        n.x = nx;
+        n.y = ny;
+        n.btn.style.left = r1(nx) + "px";
+        n.btn.style.top = r1(ny) + "px";
+        n.btn.style.removeProperty("--dot-x");
+        n.btn.style.removeProperty("--dot-y");
+      });
+
+      mobArcEls.forEach((a) => {
+        const ring = mobRingById[a.ring];
+        const d = ellipseArc(cx, cy, ring.rx, ring.ry, ring.rot, a.angle - 62, a.angle + 62);
+        a.path.setAttribute("d", d);
+        a.flow.setAttribute("d", d);
+      });
+
+      MOBILE_SPARKLES.forEach(([ringId, angle, size], k) => {
+        const ring = mobRingById[ringId];
+        const [sx, sy] = ellipsePoint(cx, cy, ring.rx, ring.ry, ring.rot, angle);
+        mobSparkEls[k].setAttribute("d", sparklePath(sx, sy, size));
+      });
+
+      geo = { mode, W: mW, H: mH, cx: r1(cx), cy: r1(cy), rx: r1(rx), ry: r1(ry), nodes: nodes.map((n) => ({ id: n.p.id, x: Math.round(n.x), y: Math.round(n.y) })) };
       return;
     }
 
@@ -450,11 +587,16 @@
     });
     const slot = p.slot;
     curveEls.forEach((c) => c.path.classList.toggle("is-on", c.owners.includes(slot)));
+    const activeRing = (MOBILE_NODES[slot] || MOBILE_NODES.l1).ring;
+    mobRingEls.forEach((r) => r.path.classList.toggle("is-on", r.id === activeRing));
+    mobArcEls.forEach((a) => a.path.classList.toggle("is-on", a.slot === slot));
+    svg.classList.add("is-mobile-active");
     setEngaged(opts.engage != null ? opts.engage : engaged);
     if (!changed && card.firstElementChild) return;
     showCard(p, opts.instant);
     if (opts.announce) status.textContent = `Showing ${p.id}, ${p.title}`;
     if (changed && engaged && !reduce.matches && mode === "desktop") pulse(slot);
+    if (changed && !reduce.matches && mode === "stacked") pulseMobile(slot);
   }
 
   function setEngaged(on) {
@@ -495,6 +637,17 @@
     });
   }
 
+  function pulseMobile(slot) {
+    mobArcEls.forEach((a) => {
+      if (a.slot !== slot) return;
+      a.flow.animate([
+        { strokeDasharray: "0.22 1", strokeDashoffset: 0.22, opacity: 0 },
+        { opacity: 0.95, offset: 0.25 },
+        { strokeDasharray: "0.22 1", strokeDashoffset: -1, opacity: 0 }
+      ], { duration: 760, easing: "cubic-bezier(.4,0,.2,1)" });
+    });
+  }
+
   let leaveTimer = 0;
   let intentTimer = 0;
   const INTENT = 110;   // ms a pointer rests on a node before the card follows it
@@ -519,8 +672,20 @@
       select(n.p, { engage: true, announce: true });
       if (mode === "stacked") {
         const r = card.getBoundingClientRect();
-        if (r.bottom > window.innerHeight || r.top < 0) card.scrollIntoView({ behavior: reduce.matches ? "auto" : "smooth", block: "nearest" });
+        if (r.top > window.innerHeight - 80 || r.bottom < 0) card.scrollIntoView({ behavior: reduce.matches ? "auto" : "smooth", block: "nearest" });
       }
+    });
+    n.btn.addEventListener("keydown", (e) => {
+      const idx = nodes.indexOf(n);
+      let next = null;
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") next = (idx + 1) % nodes.length;
+      else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = (idx - 1 + nodes.length) % nodes.length;
+      else if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = nodes.length - 1;
+      if (next === null) return;
+      e.preventDefault();
+      nodes[next].btn.focus();
+      select(nodes[next].p, { engage: true, announce: true });
     });
   });
   hero.addEventListener("pointerleave", (e) => {
@@ -530,6 +695,7 @@
   });
   hero.addEventListener("pointerenter", () => window.clearTimeout(leaveTimer));
   orbit.addEventListener("focusout", (e) => {
+    if (mode !== "desktop") return;
     if (orbit.contains(e.relatedTarget)) return;
     if (!hero.matches(":hover")) backToFeatured();
   });
@@ -559,6 +725,18 @@
         else run(c.path, [{ strokeDasharray: "1 1", strokeDashoffset: 1 }, { strokeDasharray: "1 1", strokeDashoffset: 0 }], 450 + i * 50, 800);
       });
       sparkEls.forEach((el, i) => run(el, [{ opacity: 0 }, { opacity: 1 }], 1150 + i * 80, 500));
+    } else {
+      mobRingEls.forEach((r, i) => {
+        run(r.path, [{ strokeDasharray: "1 1", strokeDashoffset: 1 }, { strokeDasharray: "1 1", strokeDashoffset: 0 }], 360 + i * 160, 950);
+      });
+      run(mobDottedRing, [{ opacity: 0 }, { opacity: 1 }], 760, 600);
+      mobArcEls.forEach((a) => {
+        if (a.path.classList.contains("is-on")) {
+          run(a.path, [{ strokeDasharray: "1 1", strokeDashoffset: 1 }, { strokeDasharray: "1 1", strokeDashoffset: 0 }], 700, 720);
+        }
+      });
+      mobSparkEls.forEach((el, i) => run(el, [{ opacity: 0 }, { opacity: 1 }], 1000 + i * 70, 450));
+      run(q("prompt"), fadeUp(10), 1000, 550);
     }
     nodes.forEach((n, i) => {
       run(n.dot, [{ opacity: 0, transform: "scale(.3)" }, { opacity: 1, transform: "scale(1)" }], 800 + i * 70, 450);
