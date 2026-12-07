@@ -813,73 +813,6 @@ h2 { margin: 0; font: 400 clamp(2.4rem, 4.6vw, 4rem)/1.04 var(--serif); letter-s
 .otc__media--chart.viz .viz-small { fill: var(--card-muted); }
 .otc__media--chart.viz .viz-bar--base { fill: none; stroke: var(--card-rose); stroke-width: 1; }
 
-/* Folders: the five names become file-folder tabs along the top, cream and blush in
-   turn, and the chosen one opens into its folder. The folders behind peek out below. */
-.otc--folders { --cream: #FFFDFA; --cream-2: #EDE2D6; --pink: #F2DAD6; --pink-2: #E7C3BD; }
-.js .otc--folders { display: block; padding-top: 0; border-top: 0; }
-.js .otc--folders .otc__tabs { flex-direction: row; align-items: flex-end; gap: 0; padding: 0 0 0 clamp(14px, 2vw, 26px); }
-.otc--folders .otc__tab {
-  --f: var(--cream-2);
-  display: block;
-  position: relative;
-  z-index: 0;
-  width: auto;
-  flex: none;
-  margin: 0 -8px 0 0;
-  padding: 15px clamp(22px, 2.6vw, 38px) 13px;
-  border: 0;
-  background: none;
-  color: var(--ink-2);
-  font: 500 clamp(11px, 0.95vw, 13px)/1.2 var(--sans);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  transform: translateY(5px);
-  transition: transform 0.3s var(--ease), color 0.2s ease;
-}
-.otc--folders .otc__tab:nth-of-type(even) { --f: var(--pink-2); }
-/* The tab's shape: a rounded trapezoid, drawn behind the label. */
-.otc--folders .otc__tab::before,
-.otc--folders .otc__tab[aria-selected="true"]::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  width: auto;
-  height: auto;
-  margin: 0;
-  border-radius: 12px 12px 0 0;
-  background: var(--f);
-  transform: perspective(70px) rotateX(5deg);
-  transform-origin: 50% 100%;
-  transition: background-color 0.3s ease;
-}
-.otc--folders .otc__tab:hover { color: var(--ink); transform: translateY(2px); }
-.otc--folders .otc__tab[aria-selected="true"] { --f: var(--cream); z-index: 2; color: var(--ink); background: none; transform: none; }
-.otc--folders .otc__tab:nth-of-type(even)[aria-selected="true"] { --f: var(--pink); }
-.otc--folders .otc__tab:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 10px 10px 0 0; }
-/* The first folder, "Off the clock", has the section heading written on its front. */
-.js .otc--folders { margin-top: clamp(8px, 2vw, 24px); }
-.js .otc--folders .otc__tabs { position: relative; z-index: 1; }
-.otc__heading { margin: 0 0 clamp(28px, 4vw, 48px); }
-.js .otc--folders .otc__panel--cover.is-active { display: flex; align-items: flex-end; min-height: clamp(420px, 44vw, 640px); }
-.js .otc--folders .otc__panel--cover .otc__heading { max-width: 12ch; margin: 0; font-size: clamp(3.4rem, 8vw, 7.6rem); line-height: 0.96; }
-/* Tablets and narrow windows: slimmer tabs, so the four stay in one row. */
-@media (max-width: 1100px) {
-  .otc--folders .otc__tab { padding: 14px 18px 12px; font-size: 11px; letter-spacing: 0.12em; }
-}
-.js .otc--folders .otc__panel {
-  position: relative;
-  z-index: 1;
-  padding: clamp(26px, 3.6vw, 52px);
-  border-radius: 4px 18px 18px 18px;
-  background: var(--cream);
-  box-shadow: 0 12px 0 -5px var(--pink-2), 0 24px 0 -10px var(--cream-2), 0 30px 40px -26px rgba(21, 18, 19, 0.28);
-}
-.js .otc--folders .otc__panel:nth-of-type(even) { background: var(--pink); box-shadow: 0 12px 0 -5px var(--cream-2), 0 24px 0 -10px var(--pink-2), 0 30px 40px -26px rgba(21, 18, 19, 0.28); }
-/* On a pink folder the photo's square turns cream, so it still stands apart. */
-.otc--folders .otc__panel:nth-of-type(even) .otc__media:not(.otc__media--chart) { background: radial-gradient(120% 95% at 28% 18%, #FFFDFB 0%, #F8EFE9 55%, #EEDFD6 100%); }
-
 /* Narrower: the picture moves under the text. Phones: the four names sit two by two above the panel. */
 @media (max-width: 1100px) {
   .otc__panel { grid-template-columns: minmax(0, 1fr); }
@@ -899,14 +832,93 @@ h2 { margin: 0; font: 400 clamp(2.4rem, 4.6vw, 4rem)/1.04 var(--serif); letter-s
   .otc__media--chart { aspect-ratio: auto; }
   .otc__media--chart.viz text, .otc__media--chart.viz .viz-label { font-size: 14px; }
 }
+/* Off the clock, as a desk of file folders: four in a two-by-two grid, each with a tab,
+   a sketched icon, a handwritten list and a photo clipped on. Opening one shows its story. */
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.js .otc--desk { display: block; position: relative; padding-top: 0; border-top: 0; }
+.desk__orbit { position: absolute; inset: 40px -4% -40px; width: 108%; height: calc(100% + 0px); pointer-events: none; overflow: visible; }
+.desk__orbit path { fill: none; stroke: var(--blush-line); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: 0.8; }
+.desk__head { position: relative; margin: 0 0 clamp(52px, 6vw, 84px); }
+.desk__eyebrow { display: flex; align-items: center; gap: 20px; margin: 0 0 16px; font: 500 12px/1 var(--sans); letter-spacing: 0.3em; text-transform: uppercase; color: var(--ink-2); }
+.desk__eyebrow::after { content: ""; width: min(360px, 32vw); height: 1px; background: var(--blush-line); }
+.desk__title { margin: 0; font: italic 400 clamp(2.7rem, 5.8vw, 5.4rem)/1.02 var(--serif); letter-spacing: -0.015em; color: #3A2A28; }
+.desk { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(64px, 7vw, 96px) clamp(28px, 3.6vw, 56px); }
+.desk[hidden] { display: none; }
+
+.dfolder { --back: #E7BFB8; --front: #EFCDC7; --edge: #DDAEA6; position: relative; padding-top: 38px; cursor: pointer; }
+.dfolder--cream { --back: #E8D9C6; --front: #F4EADF; --edge: #DCCAB4; }
+/* Back of the folder, and its tab */
+.dfolder::before { content: ""; position: absolute; inset: 38px 0 0; border-radius: 4px 18px 14px 14px; background: var(--back); box-shadow: 0 30px 40px -28px rgba(21, 18, 19, 0.4); }
+.dfolder__tab { position: absolute; top: 0; left: clamp(26px, 3vw, 46px); z-index: 0; padding: 12px clamp(34px, 3.6vw, 56px) 10px; font: 600 clamp(13px, 1.15vw, 16px)/1.2 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: #3A2A28; isolation: isolate; }
+.dfolder__tab::before { content: ""; position: absolute; inset: 0 0 -2px; z-index: -1; border-radius: 14px 14px 0 0; background: var(--back); transform: perspective(60px) rotateX(6deg); transform-origin: 50% 100%; }
+/* Papers peeking out of the folder */
+.dfolder__paper { position: absolute; top: 50px; left: 20px; right: 36px; height: 62%; border-radius: 3px; background: #FBF7F2; box-shadow: 0 1px 2px rgba(21, 18, 19, 0.1), 6px -6px 0 -1px #F4EDE5; transform: rotate(-1.4deg); transition: transform 0.45s var(--ease); }
+/* Front pocket: the icon, the list and the way in */
+.dfolder__front {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 6px clamp(14px, 1.6vw, 24px);
+  min-height: clamp(220px, 21vw, 290px);
+  margin-top: 34px;
+  padding: clamp(24px, 2.6vw, 36px) calc(43% + 18px) 60px clamp(20px, 2.4vw, 34px);
+  border-radius: 6px 6px 14px 14px;
+  background: linear-gradient(178deg, var(--front), var(--back) 140%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 -1px 0 var(--edge);
+}
+.dfolder__icon { width: clamp(46px, 4.4vw, 60px); height: auto; margin-top: 4px; fill: none; stroke: #4A3A38; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.dfolder__icon .fill { fill: #4A3A38; stroke: none; }
+.dfolder__list { margin: 0; padding: 0; list-style: none; font: 500 clamp(1.2rem, 1.55vw, 1.6rem)/1.12 "Caveat", "Bradley Hand", cursive; color: #2F2524; }
+.dfolder__list li { position: relative; padding-left: 1.45em; }
+.dfolder__list li + li { margin-top: 0.42em; }
+.dfolder__list li::before { content: ""; position: absolute; left: 0; top: 0.08em; width: 0.95em; height: 0.95em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3 3.5h13.5v13.4H3z' fill='none' stroke='%232F2524' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M5.6 10.2l3.2 3.4 9-11.4' fill='none' stroke='%232F2524' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain; }
+.dfolder__list li.todo::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3 3.5h13.5v13.4H3z' fill='none' stroke='%232F2524' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.dfolder__open { position: absolute; left: clamp(20px, 2.4vw, 34px); bottom: 20px; padding-bottom: 3px; border-bottom: 1px solid currentColor; font: 500 12px/1.2 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--rose-ink); text-decoration: none; }
+.dfolder__open span[aria-hidden] { display: inline-block; transition: transform 0.3s var(--ease); }
+.dfolder:hover .dfolder__open span[aria-hidden], .dfolder__open:focus-visible span[aria-hidden] { transform: translateX(4px); }
+.dfolder__open:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+/* The photo, clipped on */
+.polaroid { position: absolute; z-index: 2; top: 28px; right: clamp(14px, 2vw, 28px); width: 38%; margin: 0; padding: 9px 9px 30px; border-radius: 2px; background: #FFFEFC; box-shadow: 0 1px 2px rgba(21, 18, 19, 0.12), 0 22px 30px -18px rgba(21, 18, 19, 0.45); transform: rotate(var(--tilt)); transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease); }
+.polaroid__pic { display: grid; place-items: center; aspect-ratio: 1 / 0.92; overflow: hidden; background: radial-gradient(120% 95% at 28% 18%, #F8E9E5 0%, #EDCDC7 52%, #DFB2AB 100%); }
+.polaroid__pic img { display: block; width: auto; height: auto; max-width: 78%; max-height: 80%; filter: drop-shadow(0 14px 14px rgba(21, 18, 19, 0.22)); }
+.polaroid__pic svg { display: block; width: 80%; height: auto; }
+.polaroid--dark .polaroid__pic { background: linear-gradient(170deg, #2A2626, var(--card) 60%); }
+.polaroid--light .polaroid__pic { background: radial-gradient(120% 95% at 28% 18%, #FFFDFB 0%, #F6ECE6 55%, #EBDCD3 100%); }
+.polaroid--light .polaroid__pic svg { width: 74%; filter: drop-shadow(0 12px 12px rgba(21, 18, 19, 0.16)); }
+.clip { position: absolute; left: 50%; z-index: 3; height: auto; filter: drop-shadow(0 3px 2px rgba(21, 18, 19, 0.25)); }
+.clip--binder { top: -30px; width: 34px; margin-left: -17px; }
+.clip--paper { top: -22px; left: 74%; width: 16px; }
+/* Alive: a folder lifts under the pointer, its papers rise and the photo swings. */
+.dfolder { transition: transform 0.45s var(--ease); }
+.dfolder:hover { transform: translateY(-6px); }
+.dfolder:hover .dfolder__paper { transform: translateY(-10px) rotate(-2.4deg); }
+.dfolder:hover .polaroid { transform: rotate(calc(var(--tilt) * -0.6)) translateY(-6px) scale(1.03); box-shadow: 0 1px 2px rgba(21, 18, 19, 0.12), 0 32px 40px -20px rgba(21, 18, 19, 0.5); }
+
+/* An open folder: its story, with a way back to all four. */
+.js .otc--desk .otc__panel { position: relative; padding: clamp(26px, 3.6vw, 52px); border-radius: 6px 18px 18px 18px; background: #FBF6F1; box-shadow: 0 12px 0 -5px #EFCDC7, 0 24px 0 -10px #E8D9C6, 0 30px 40px -26px rgba(21, 18, 19, 0.28); }
+.otc__back { grid-column: 1 / -1; justify-self: start; margin: 0 0 4px; padding: 0 0 3px; border: 0; border-bottom: 1px solid currentColor; background: none; font: 500 12px/1.2 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--rose-ink); cursor: pointer; }
+.otc__back span { display: inline-block; transition: transform 0.3s var(--ease); }
+.otc__back:hover span, .otc__back:focus-visible span { transform: translateX(-4px); }
+.otc__back:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.otc__title:focus { outline: none; }
+
+@media (max-width: 1100px) {
+  .dfolder__front { grid-template-columns: minmax(0, 1fr); padding-right: calc(41% + 14px); }
+  .dfolder__icon { width: 42px; }
+}
 @media (max-width: 760px) {
-  /* Phones: the folder tabs scroll sideways if they run out of room. */
-  .js .otc--folders .otc__tabs { display: flex; padding: 0 0 0 4px; }
-  .otc--folders .otc__tab { padding: 13px 9px 11px; font-size: 10.5px; letter-spacing: 0.05em; }
-  .otc--folders .otc__tab::before, .otc--folders .otc__tab[aria-selected="true"]::before { height: auto; width: auto; margin: 0; }
-  .js .otc--folders .otc__panel { padding: 24px 20px; border-radius: 4px 14px 14px 14px; }
-  .js .otc--folders .otc__panel--cover .otc__heading { font-size: clamp(2.6rem, 12.4vw, 3.4rem); }
-  .otc--folders .otc__tab-long { display: none; }   /* "Replay" alone, so all five tabs fit */
+  .desk { grid-template-columns: minmax(0, 1fr); gap: 56px; }
+  .desk__eyebrow { gap: 14px; font-size: 11px; letter-spacing: 0.24em; }
+  .desk__eyebrow::after { flex: 1; width: auto; }
+  .dfolder__front { min-height: 230px; padding: 22px calc(44% + 12px) 56px 18px; }
+  .dfolder__list { font-size: 1.3rem; }
+  .polaroid { width: 41%; right: 10px; }
+  .js .otc--desk .otc__panel { padding: 22px 20px; border-radius: 4px 14px 14px 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dfolder, .dfolder__paper, .polaroid { transition: none; }
 }
 
 /* Contact: name, one line on the roles wanted, then labelled details that read at a glance. */

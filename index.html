@@ -41,9 +41,9 @@
   <link rel="apple-touch-icon" href="assets/hm-apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" />
   <link rel="preload" as="image" href="assets/haley-headshot.webp" fetchpriority="high" />
-  <link rel="stylesheet" href="orbit.css?v=20261206m" />
+  <link rel="stylesheet" href="orbit.css?v=20261206q" />
 </head>
 <body class="orbit-page">
   <a class="skip" href="#work">Skip to work</a>
@@ -132,26 +132,60 @@
     </section>
     <section class="clock" id="off-the-clock" aria-labelledby="clock-title">
       <div class="wrap">
-        <!-- Off the clock: five folders in a row. The first, "Off the clock", has the section
-             heading written on its front; the tabs pick which folder is in front (off-the-clock.js).
-             Without JavaScript the tabs are hidden and every folder shows in turn. -->
-        <div class="otc otc--folders" data-otc>
-          <div class="otc__tabbar">
-          <div class="otc__tabs" role="tablist" aria-label="Off the clock" aria-orientation="horizontal">
-            <button class="otc__tab" type="button" role="tab" id="otc-tab-cover" aria-controls="otc-cover" aria-selected="true">Off the clock</button>
-            <button class="otc__tab" type="button" role="tab" id="otc-tab-music" aria-controls="otc-music" aria-selected="false" tabindex="-1"><span class="otc__tab-long">SELECT * FROM </span>Replay</button>
-            <button class="otc__tab" type="button" role="tab" id="otc-tab-boxing" aria-controls="otc-boxing" aria-selected="false" tabindex="-1">Boxing</button>
-            <button class="otc__tab" type="button" role="tab" id="otc-tab-running" aria-controls="otc-running" aria-selected="false" tabindex="-1">Running</button>
-            <button class="otc__tab" type="button" role="tab" id="otc-tab-piano" aria-controls="otc-piano" aria-selected="false" tabindex="-1">Piano</button>
+        <!-- Off the clock: four file folders, each with a handwritten list and a photo clipped on.
+             Opening one shows its full story below in place of the folders (off-the-clock.js).
+             Without JavaScript every story shows after the folders. -->
+        <div class="otc otc--desk" data-otc>
+          <svg class="desk__orbit" viewBox="0 0 1200 760" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M1130 70C1010 10 700 60 420 210 150 355 10 520 60 650"/></svg>
+          <header class="desk__head">
+            <p class="desk__eyebrow">Off the clock</p>
+            <h2 class="desk__title" id="clock-title">Life outside the spreadsheet</h2>
+          </header>
+          <div class="desk" data-desk>
+            <article class="dfolder dfolder--pink">
+              <span class="dfolder__tab">Music</span>
+              <span class="dfolder__paper" aria-hidden="true"></span>
+              <div class="dfolder__front">
+                <svg class="dfolder__icon" viewBox="0 0 60 56" aria-hidden="true" focusable="false"><path d="M21 42V13l25-6v29"/><path d="M21 20l25-6"/><ellipse cx="15.5" cy="42.5" rx="6" ry="4.6" transform="rotate(-18 15.5 42.5)"/><ellipse cx="40.5" cy="36.5" rx="6" ry="4.6" transform="rotate(-18 40.5 36.5)"/></svg>
+                <ul class="dfolder__list"><li>13,118 saved songs</li><li>203,257 plays, in SQL</li><li>Checked against Replay</li></ul>
+                <a class="dfolder__open" href="#otc-music" data-open>Open folder<span class="visually-hidden">: Music</span> <span aria-hidden="true">→</span></a>
+              </div>
+              <figure class="polaroid polaroid--dark" style="--tilt: 3deg" aria-hidden="true"><svg class="clip clip--binder" viewBox="0 0 40 52" aria-hidden="true" focusable="false"><path d="M12 22V6a8 8 0 0 1 16 0v16" fill="none" stroke="#8F7A55" stroke-width="2.4"/><path d="M4 22h32l-3 26H7z" fill="#C9A45C"/><path d="M4 22h32l-1 6H5z" fill="#E2C17E"/></svg><span class="polaroid__pic"><svg viewBox="0 0 120 100" aria-hidden="true" focusable="false"><rect x="7" y="8" width="42.0" height="7" rx="1.5" fill="none" stroke="#E8B6AF" stroke-width="1.2"/><rect x="7" y="17" width="105.2" height="7" rx="1.5" fill="#E8B6AF" opacity="1"/><rect x="7" y="31" width="57.0" height="7" rx="1.5" fill="none" stroke="#E8B6AF" stroke-width="1.2"/><rect x="7" y="40" width="35.0" height="7" rx="1.5" fill="#E8B6AF" opacity="0.5"/><rect x="7" y="54" width="20.6" height="7" rx="1.5" fill="none" stroke="#E8B6AF" stroke-width="1.2"/><rect x="7" y="63" width="24.0" height="7" rx="1.5" fill="#E8B6AF" opacity="0.5"/><rect x="7" y="77" width="20.0" height="7" rx="1.5" fill="none" stroke="#E8B6AF" stroke-width="1.2"/><rect x="7" y="86" width="13.8" height="7" rx="1.5" fill="#E8B6AF" opacity="0.5"/></svg></span></figure>
+            </article>
+            <article class="dfolder dfolder--cream">
+              <span class="dfolder__tab">Boxing</span>
+              <span class="dfolder__paper" aria-hidden="true"></span>
+              <div class="dfolder__front">
+                <svg class="dfolder__icon" viewBox="0 0 60 56" aria-hidden="true" focusable="false"><path d="M19 36c-3-4-4-10-2-16 2-7 8-12 16-12 9 0 14 6 14 14 0 7-3 12-7 14z"/><path d="M19 30c-5 1-8-2-8-6s3-6 7-5"/><path d="M21 36h20v12H21z"/><path d="M26 22c3-2 7-2 10 0"/><path d="M24 42h14"/></svg>
+                <ul class="dfolder__list"><li>Weekends with my godfather</li><li>Pink gloves</li><li>Every Rocky movie</li></ul>
+                <a class="dfolder__open" href="#otc-boxing" data-open>Open folder<span class="visually-hidden">: Boxing</span> <span aria-hidden="true">→</span></a>
+              </div>
+              <figure class="polaroid" style="--tilt: -3deg" aria-hidden="true"><svg class="clip clip--paper" viewBox="0 0 24 64" aria-hidden="true" focusable="false"><path d="M8 40V12a6 6 0 0 1 12 0v36a9 9 0 0 1-18 0V18" fill="none" stroke="#B7AFA6" stroke-width="2.4" stroke-linecap="round"/></svg><span class="polaroid__pic"><img src="assets/off-the-clock/gloves.webp" width="630" height="640" alt="" loading="lazy" decoding="async" /></span></figure>
+            </article>
+            <article class="dfolder dfolder--cream">
+              <span class="dfolder__tab">Running</span>
+              <span class="dfolder__paper" aria-hidden="true"></span>
+              <div class="dfolder__front">
+                <svg class="dfolder__icon" viewBox="0 0 60 56" aria-hidden="true" focusable="false"><path d="M5 38c0-5 3-8 8-10l7-12 7 4c3 5 9 8 17 9 6 1 11 4 11 9z"/><path d="M5 38h50v3c0 2-2 4-4 4H9c-2 0-4-2-4-4z"/><path d="M23 22l4 3M26 18l4 3M29 26l3-4"/></svg>
+                <ul class="dfolder__list"><li>Former sprinter</li><li>Long distance, new this summer</li><li>Pink shoes</li></ul>
+                <a class="dfolder__open" href="#otc-running" data-open>Open folder<span class="visually-hidden">: Running</span> <span aria-hidden="true">→</span></a>
+              </div>
+              <figure class="polaroid" style="--tilt: -2deg" aria-hidden="true"><svg class="clip clip--binder" viewBox="0 0 40 52" aria-hidden="true" focusable="false"><path d="M12 22V6a8 8 0 0 1 16 0v16" fill="none" stroke="#8F7A55" stroke-width="2.4"/><path d="M4 22h32l-3 26H7z" fill="#C9A45C"/><path d="M4 22h32l-1 6H5z" fill="#E2C17E"/></svg><span class="polaroid__pic"><img src="assets/off-the-clock/shoes.webp" width="900" height="467" alt="" loading="lazy" decoding="async" /></span></figure>
+            </article>
+            <article class="dfolder dfolder--pink">
+              <span class="dfolder__tab">Piano</span>
+              <span class="dfolder__paper" aria-hidden="true"></span>
+              <div class="dfolder__front">
+                <svg class="dfolder__icon" viewBox="0 0 60 56" aria-hidden="true" focusable="false"><rect x="5" y="12" width="50" height="32" rx="3"/><path d="M5 19h50M15 19v25M25 19v25M35 19v25M45 19v25"/><path d="M12 19h6v13h-6zM22 19h6v13h-6zM42 19h6v13h-6z" class="fill"/></svg>
+                <ul class="dfolder__list"><li>By ear, Suzuki method</li><li>Learning sheet music</li><li class="todo">“A Whole New World”</li></ul>
+                <a class="dfolder__open" href="#otc-piano" data-open>Open folder<span class="visually-hidden">: Piano</span> <span aria-hidden="true">→</span></a>
+              </div>
+              <figure class="polaroid polaroid--light" style="--tilt: 3.5deg" aria-hidden="true"><svg class="clip clip--paper" viewBox="0 0 24 64" aria-hidden="true" focusable="false"><path d="M8 40V12a6 6 0 0 1 12 0v36a9 9 0 0 1-18 0V18" fill="none" stroke="#B7AFA6" stroke-width="2.4" stroke-linecap="round"/></svg><span class="polaroid__pic"><svg viewBox="0 0 162 100" aria-hidden="true" focusable="false"><rect x="0" y="0" width="162" height="13" rx="3" fill="#151213"/><rect x="1" y="10.5" width="160" height="2.5" fill="#D99A92"/><rect x="1" y="12" width="20" height="86" rx="2.5" fill="#FFFDFC" stroke="#151213" stroke-width="1.2"/><rect x="21" y="12" width="20" height="86" rx="2.5" fill="#FFFDFC" stroke="#151213" stroke-width="1.2"/><rect x="41" y="12" width="20" height="86" rx="2.5" fill="#FFFDFC" stroke="#151213" stroke-width="1.2"/><rect x="61" y="12" width="20" height="86" rx="2.5" fill="#FFFDFC" stroke="#151213" stroke-width="1.2"/><rect x="81" y="12" width="20" height="86" rx="2.5" fill="#FFFDFC" stroke="#151213" stroke-width="1.2"/><rect x="101" y="12" width="20" height="86" rx="2.5" fill="#FFFDFC" stroke="#151213" stroke-width="1.2"/><rect x="121" y="12" width="20" height="86" rx="2.5" fill="#FFFDFC" stroke="#151213" stroke-width="1.2"/><rect x="141" y="12" width="20" height="86" rx="2.5" fill="#FFFDFC" stroke="#151213" stroke-width="1.2"/><rect x="15" y="12" width="12" height="54" rx="1.8" fill="#151213"/><rect x="35" y="12" width="12" height="54" rx="1.8" fill="#151213"/><rect x="75" y="12" width="12" height="54" rx="1.8" fill="#151213"/><rect x="95" y="12" width="12" height="54" rx="1.8" fill="#151213"/><rect x="115" y="12" width="12" height="54" rx="1.8" fill="#151213"/></svg></span></figure>
+            </article>
           </div>
-          </div>
-
-          <section class="otc__panel otc__panel--cover is-active" id="otc-cover" role="tabpanel" aria-labelledby="otc-tab-cover" tabindex="0">
-            <h2 class="otc__heading" id="clock-title">Life outside the spreadsheet.</h2>
-          </section>
 
           <!-- The Apple Music project: figures from music/music-data.js, drawn by music/music.js. -->
-          <section class="otc__panel" id="otc-music" role="tabpanel" aria-labelledby="otc-tab-music" data-music-card>
+          <section class="otc__panel" id="otc-music" data-music-card>
             <div class="otc__text">
               <h3 class="otc__title otc__title--long">SELECT * FROM Replay</h3>
               <p class="otc__sub">My Apple Music library and every play, in SQL</p>
@@ -163,7 +197,7 @@
             <figure class="otc__media otc__media--chart viz" data-music-chart></figure>
           </section>
 
-          <section class="otc__panel" id="otc-boxing" role="tabpanel" aria-labelledby="otc-tab-boxing" tabindex="0">
+          <section class="otc__panel" id="otc-boxing">
             <div class="otc__text">
               <h3 class="otc__title">Boxing</h3>
               <p class="otc__body">I started boxing on weekends with my godfather. It took me a while to get into it, and the pink gloves may have had something to do with why I fell in love with it. During my first weekend of recovery, I watched all of the Rocky movies in one sitting. This is when I also discovered that, despite my relentless affinity for country music, “Eye of the Tiger” is one of the greatest songs to ever exist.</p>
@@ -171,7 +205,7 @@
             <div class="otc__media"><img src="assets/off-the-clock/gloves.webp" width="630" height="640" alt="A pair of hot-pink boxing gloves" loading="lazy" decoding="async" /></div>
           </section>
 
-          <section class="otc__panel" id="otc-running" role="tabpanel" aria-labelledby="otc-tab-running" tabindex="0">
+          <section class="otc__panel" id="otc-running">
             <div class="otc__text">
               <h3 class="otc__title">Running</h3>
               <p class="otc__body">I was a sprinter on my high school track team, so taking up long-distance running this summer was a real change of pace. A pair of very pink running shoes gave me a little extra motivation to get out the door. At this point, the pink gear is statistically significant.</p>
@@ -179,7 +213,7 @@
             <div class="otc__media"><img src="assets/off-the-clock/shoes.webp" width="900" height="467" alt="A hot-pink running shoe" loading="lazy" decoding="async" /></div>
           </section>
 
-          <section class="otc__panel" id="otc-piano" role="tabpanel" aria-labelledby="otc-tab-piano" tabindex="0">
+          <section class="otc__panel" id="otc-piano">
             <div class="otc__text">
               <h3 class="otc__title">Piano</h3>
               <p class="otc__body">I grew up playing piano by ear through the Suzuki method. Right before my eighth-grade graduation, I gave up on “A Whole New World,” and I’ve always wished I’d finished it. Now I’m giving it another shot with sheet music. Same song, whole new world of little black dots.</p>
@@ -210,6 +244,6 @@
   <script src="music/music.js?v=20261205"></script>
   <script src="projects.js?v=20261205"></script>
   <script src="orbit.js?v=20261206"></script>
-  <script src="off-the-clock.js?v=20261206e"></script>
+  <script src="off-the-clock.js?v=20261206g"></script>
 </body>
 </html>
