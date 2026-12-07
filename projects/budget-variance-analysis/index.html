@@ -143,7 +143,7 @@
       </div>
 
       <div class="callout">
-        <strong>Reconciliation catch before any variance is scored:</strong> The raw municipal ledger mixes <strong>$24.6B</strong> of proprietary utility &amp; enterprise spending (LADWP Power/Water, Airports, Harbor — recorded with <code>$0</code> adopted budget) into the same file as appropriated funds. Summing the raw file creates a fake $18B overrun. Isolating the <strong>General Fund (Fund 100)</strong> reveals the real story: flat headline spending hides <strong>+$630M</strong> in mid-year reallocations and nine departments over adopted budget in all 5 consecutive years.
+        <strong>Reconciliation catch before any variance is scored:</strong> The raw municipal ledger mixes <strong>$24.6B</strong> of FY2026 spending that has <strong>no revised budget</strong> into the same file as appropriated funds: $24.0B from the proprietary departments (LADWP Power/Water, Airports, Harbor, which carry <code>$0</code> adopted and <code>$0</code> revised budget) plus $0.6B from reserve and sewer debt-service funds. Summing the raw file creates a fake $17.4B overrun against the revised budget. Isolating the <strong>General Fund (Fund 100)</strong> reveals the real story: flat headline spending hides <strong>+$628M</strong> in mid-year reallocations and nine departments over adopted budget in all 5 consecutive years.
       </div>
 
       <dl class="stats" id="kpi-strip"></dl>
@@ -218,7 +218,7 @@
     City of Los Angeles Controller Open Data (<code>uyzw-yi8n</code>, updated Nov 2026) · Reconciled in ANSI SQL (SQLite / PostgreSQL-compatible) &amp; Python · Nominal USD.
   </footer>
 
-  <script src="data.js"></script>
+  <script src="data.js?v=20261207a"></script>
   <script>
     const DATA = window.BUDGET_VARIANCE;
 let activeFY = 2026;
@@ -242,7 +242,7 @@ let activeFY = 2026;
         <div class="stat"><dt>FY2026 General Fund Actual</dt><dd>${fmtB(k.fy26_gf_actual)}</dd><small>Adopted: ${fmtB(k.fy26_gf_adopted)} (${fmtSigned(k.fy26_gf_var_vs_adopted)})</small></div>
         <div class="stat"><dt>FY2026 Mid-Year Revisions</dt><dd>${fmtSigned(k.fy26_gf_midyear_adj)}</dd><small>Revised budget reached ${fmtB(k.fy26_gf_revised)}</small></div>
         <div class="stat"><dt>5-of-5 Year Overrun Depts</dt><dd>${k.depts_5_of_5_over}</dd><small>Major GF depts ≥$10M over adopted every year</small></div>
-        <div class="stat"><dt>Unbudgeted Funds Isolated</dt><dd>${fmtB(k.fy26_proprietary_actual)}</dd><small>LADWP / Airports / Harbor kept out of variance</small></div>
+        <div class="stat"><dt>Unbudgeted Funds Isolated</dt><dd>${fmtB(k.fy26_proprietary_actual)}</dd><small>LADWP, Airports, Harbor, reserve &amp; debt service: $0 revised budget, kept out of variance</small></div>
       `;
     }
 
@@ -342,7 +342,7 @@ let activeFY = 2026;
 
       const rc = DATA.reconciliation;
       document.getElementById("recon-note").textContent =
-        `${rc.complete_year_rows.toLocaleString()} complete-year rows (FY2022–FY2026) analyzed; ${rc.partial_fy2027_rows_quarantined.toLocaleString()} in-progress FY2027 rows quarantined. Budget bridge max error: $${rc.max_budget_bridge_error_usd.toFixed(2)}; expenditure identity max error: $${rc.max_expenditure_identity_error_usd.toFixed(2)}. ${rc.fy2026_uncommitted_holdback_rows} FY2026 rows carry controller uncommitted holdback adjustments.`;
+        `${rc.complete_year_rows.toLocaleString()} complete-year rows (FY2022–FY2026) analyzed; ${rc.partial_fy2027_rows_quarantined.toLocaleString()} in-progress FY2027 rows quarantined. Budget bridge max error: $${rc.max_budget_bridge_error_usd.toFixed(2)}; expenditure identity max error: $${rc.max_expenditure_identity_error_usd.toFixed(2)}. ${rc.fy2026_uncommitted_holdback_rows} FY2026 rows carry controller uncommitted holdback adjustments. The “Outside City Council budget” row is every non-General-Fund line whose revised budget ended at $0: its $578M adopted is mostly the House LA Fund, moved out during the year.`;
     }
 
     document.getElementById("dept-search").addEventListener("input", (e) => { queryText = e.target.value; renderDynamic(); });
