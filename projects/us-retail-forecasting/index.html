@@ -90,9 +90,38 @@
     .points { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
     .points h3 { margin: 0 0 6px; font-family: var(--serif); font-weight: 400; font-size: 1.28rem; }
     .points p { margin: 0; font-size: 0.92rem; color: var(--muted); }
+    .article-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .pill {
+      display: inline-flex; align-items: center; font-size: 0.76rem; font-weight: 500;
+      padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px;
+      background: var(--card); text-decoration: none; color: var(--ink);
+    }
+    .pill:hover { border-color: var(--blush-deep); color: var(--blush-deep); }
+    .code-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 8px; }
+    .code-card { background: var(--dark-soft); border: 1px solid var(--dark-line); border-radius: 14px; overflow: hidden; }
+    .code-card header {
+      display: flex; justify-content: space-between; gap: 10px; align-items: baseline;
+      padding: 12px 16px; border-bottom: 1px solid var(--dark-line);
+      font-size: 0.78rem; color: rgba(247, 243, 239, 0.78);
+    }
+    .code-card header code { font-size: 0.72rem; color: var(--champagne); }
+    .code-card pre {
+      margin: 0; padding: 14px 16px 16px; overflow-x: auto;
+      font: 500 0.78rem/1.45 "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #F7F3EF; white-space: pre;
+    }
+    .code-caption { margin: 14px 0 0; font-size: 0.86rem; color: rgba(247, 243, 239, 0.72); }
+    .code-caption a { color: var(--blush); }
+    .study-cta { margin: 28px 0 0; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; border-radius: 999px;
+      font: 600 0.88rem/1 var(--sans); text-decoration: none; border: 1px solid transparent;
+    }
+    .btn-dark { background: var(--dark); color: #F7F3EF; }
+    .btn-dark:hover { background: var(--dark-soft); }
     footer { padding: 32px 0 54px; font-size: 0.84rem; color: var(--muted); border-top: 1px solid var(--line); margin-top: 40px; }
     @media (max-width: 860px) {
-      .hero__grid, .split, .points, .readout { grid-template-columns: 1fr; }
+      .hero__grid, .split, .points, .readout, .code-grid { grid-template-columns: 1fr; }
       .stats { grid-template-columns: repeat(2, 1fr); }
       .bar-row { grid-template-columns: 130px 1fr 70px; }
     }
@@ -139,6 +168,12 @@
         <div>
           <p class="lede">Monthly U.S. retail sales across 141 complete months (January 2015 – September 2026), built from official U.S. Census Bureau Monthly Retail Trade data in nominal U.S. dollars. Walk-forward tested across 24 monthly origins.</p>
           <ul class="tools"><li>Python</li><li>SQL / SQLite</li><li>Walk-forward backtesting</li><li>Seasonality</li></ul>
+          <div class="article-meta">
+            <a class="pill" href="../../#work">← Work</a>
+            <a class="pill" href="https://github.com/haleymaes/haleymaes.github.io/tree/main/projects/us-retail-forecasting/sql" target="_blank" rel="noopener noreferrer">Method &amp; SQL</a>
+            <a class="pill" href="https://github.com/haleymaes/haleymaes.github.io/blob/main/projects/us-retail-forecasting/python/run.py" target="_blank" rel="noopener noreferrer">GitHub · python/run.py</a>
+            <a class="pill" href="README.md">README</a>
+          </div>
         </div>
       </div>
       <dl class="stats" id="kpi-strip"></dl>
@@ -235,9 +270,44 @@
         </div>
         <div>
           <h3>Reconciled in SQLite</h3>
-          <p>All raw CSVs load into a normalized SQLite table with ANSI SQL window-function views (<code>LAG()</code>, rolling aggregations, annual completeness checks) verified by automated unit tests.</p>
+          <p>All raw CSVs load into a normalized SQLite table with ANSI SQL window-function views (<code>LAG()</code>, rolling aggregations, annual completeness checks) verified by automated unit tests. Runnable study: <a href="sql/analysis.sql"><code>sql/analysis.sql</code></a> · <a href="python/run.py"><code>python/run.py</code></a>.</p>
         </div>
       </div>
+    </section>
+
+    <section class="card card--dark" aria-label="SQL and Python implementation">
+      <div class="card__top">
+        <h2 class="card__title">The SQL &amp; Python work</h2>
+        <span class="chip">Open on GitHub</span>
+      </div>
+      <p class="note">Twelve FRED CSVs load into SQLite; ANSI views compute YoY and e-commerce share; Python runs the 24-origin walk-forward backtest and publishes the dashboard payload.</p>
+      <div class="code-grid">
+        <article class="code-card">
+          <header><span>Prior-year sales</span><code>LAG() OVER</code></header>
+          <pre>LAG(sales_usd_m, 12) OVER (
+  PARTITION BY series_id
+  ORDER BY month
+) AS prior_year_sales_usd_m</pre>
+        </article>
+        <article class="code-card">
+          <header><span>Complete-year share</span><code>HAVING COUNT(*) = 12</code></header>
+          <pre>GROUP BY CAST(SUBSTR(month, 1, 4) AS INTEGER)
+HAVING COUNT(*) = 12</pre>
+        </article>
+        <article class="code-card">
+          <header><span>Walk-forward origin</span><code>no look-ahead</code></header>
+          <pre>hist = vals[: origin_idx + 1]
+point = predict_horizon(hist, model, h=1)
+# score only the next unseen month</pre>
+        </article>
+        <article class="code-card">
+          <header><span>Published band limit</span><code>h = 1–3 only</code></header>
+          <pre>interval_published = horizon &lt;= 3
+# h=4..6 keep residual bands unpublished</pre>
+        </article>
+      </div>
+      <p class="code-caption">Full study files: <a href="https://github.com/haleymaes/haleymaes.github.io/tree/main/projects/us-retail-forecasting" target="_blank" rel="noopener noreferrer">sql/</a>, <a href="https://github.com/haleymaes/haleymaes.github.io/blob/main/projects/us-retail-forecasting/python/run.py" target="_blank" rel="noopener noreferrer">python/run.py</a>, <a href="https://github.com/haleymaes/haleymaes.github.io/blob/main/projects/us-retail-forecasting/tests/test_pipeline.py" target="_blank" rel="noopener noreferrer">tests/</a>, and <a href="README.md">README</a>.</p>
+      <p class="study-cta"><a class="btn btn-dark" href="https://github.com/haleymaes/haleymaes.github.io/tree/main/projects/us-retail-forecasting" target="_blank" rel="noopener noreferrer">Open the reproducible study <span aria-hidden="true">↗</span></a></p>
     </section>
   </main>
 

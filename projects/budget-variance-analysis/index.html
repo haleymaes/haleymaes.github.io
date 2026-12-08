@@ -19,6 +19,7 @@
       --line: rgba(25, 23, 22, 0.12);
       --dark-line: rgba(255, 250, 244, 0.14);
       --blush: #E8A8B3;
+      --blush-deep: #B55B6E;
       --over: #B5495B;
       --under: #2D6A56;
       --champagne: #D4B595;
@@ -90,9 +91,38 @@
     .fine { margin: 14px 0 0; font-size: 0.82rem; color: var(--muted); }
     .card--dark .fine { color: rgba(247, 243, 239, 0.68); }
     .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; background: rgba(181, 73, 91, 0.14); color: var(--over); }
+    .article-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .pill {
+      display: inline-flex; align-items: center; font-size: 0.76rem; font-weight: 500;
+      padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px;
+      background: var(--card); text-decoration: none; color: var(--ink);
+    }
+    .pill:hover { border-color: var(--blush-deep); color: var(--blush-deep); }
+    .code-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 8px; }
+    .code-card { background: var(--dark-soft); border: 1px solid var(--dark-line); border-radius: 14px; overflow: hidden; }
+    .code-card header {
+      display: flex; justify-content: space-between; gap: 10px; align-items: baseline;
+      padding: 12px 16px; border-bottom: 1px solid var(--dark-line);
+      font-size: 0.78rem; color: rgba(247, 243, 239, 0.78);
+    }
+    .code-card header code { font-size: 0.72rem; color: var(--champagne); }
+    .code-card pre {
+      margin: 0; padding: 14px 16px 16px; overflow-x: auto;
+      font: 500 0.78rem/1.45 "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #F7F3EF; white-space: pre;
+    }
+    .code-caption { margin: 14px 0 0; font-size: 0.86rem; color: rgba(247, 243, 239, 0.72); }
+    .code-caption a { color: var(--blush); }
+    .study-cta { margin: 28px 0 0; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; border-radius: 999px;
+      font: 600 0.88rem/1 var(--sans); text-decoration: none; border: 1px solid transparent;
+    }
+    .btn-dark { background: var(--dark); color: #F7F3EF; }
+    .btn-dark:hover { background: var(--dark-soft); }
     footer { padding: 32px 0 54px; font-size: 0.84rem; color: var(--muted); border-top: 1px solid var(--line); margin-top: 40px; }
     @media (max-width: 880px) {
-      .hero__grid, .split, .bridge { grid-template-columns: 1fr; }
+      .hero__grid, .split, .bridge, .code-grid { grid-template-columns: 1fr; }
       .stats { grid-template-columns: repeat(2, 1fr); }
       .div-row { grid-template-columns: 140px 1fr 96px; font-size: 0.78rem; }
     }
@@ -139,6 +169,12 @@
         <div>
           <p class="lede">Five complete fiscal years (19,128 account lines) from the City of Los Angeles Controller’s official budget-to-actuals ledger. Reconciled in SQL and Python to separate appropriated operating budgets from non-budgeted utility funds.</p>
           <ul class="tools"><li>SQL (CTEs &amp; Window Functions)</li><li>Python</li><li>Budget Variance</li><li>Reconciliation</li></ul>
+          <div class="article-meta">
+            <a class="pill" href="../../#work">← Work</a>
+            <a class="pill" href="https://github.com/haleymaes/haleymaes.github.io/tree/main/projects/budget-variance-analysis/sql" target="_blank" rel="noopener noreferrer">Method &amp; SQL</a>
+            <a class="pill" href="https://github.com/haleymaes/haleymaes.github.io/blob/main/projects/budget-variance-analysis/python/run.py" target="_blank" rel="noopener noreferrer">GitHub · python/run.py</a>
+            <a class="pill" href="README.md">README</a>
+          </div>
         </div>
       </div>
 
@@ -211,6 +247,46 @@
           <tbody id="dept-tbody"></tbody>
         </table>
       </div>
+      <p class="fine">Runnable study: <a href="sql/variance_analysis.sql"><code>sql/variance_analysis.sql</code></a> · <a href="python/run.py"><code>python/run.py</code></a> · <a href="README.md">README</a>.</p>
+    </section>
+
+    <section class="card card--dark" aria-label="SQL and Python implementation">
+      <div class="card__top">
+        <h2 class="card__title">The SQL &amp; Python work</h2>
+        <span class="chip">Open on GitHub</span>
+      </div>
+      <p class="note">Accounting identities are checked in Python before any variance is scored. SQL classifies funds, ranks department overruns, and builds the five-year watchlist with window functions.</p>
+      <div class="code-grid">
+        <article class="code-card">
+          <header><span>Fund classification</span><code>CASE</code></header>
+          <pre>CASE
+  WHEN fund_code = '100' THEN 'General Fund'
+  WHEN total_budget > 0 THEN 'Special &amp; Capital'
+  ELSE 'Proprietary / $0 Budget'
+END AS fund_class</pre>
+        </article>
+        <article class="code-card">
+          <header><span>Department ranking</span><code>RANK() OVER</code></header>
+          <pre>RANK() OVER (
+  PARTITION BY fiscal_year, scope_key
+  ORDER BY var_vs_adopted DESC
+) AS overrun_rank</pre>
+        </article>
+        <article class="code-card">
+          <header><span>Budget bridge identity</span><code>$0.00 error</code></header>
+          <pre>adopted + changes + transfers_in
+  - transfers_out - total_budget
+-- must equal 0.00 on every row</pre>
+        </article>
+        <article class="code-card">
+          <header><span>Repeat overrun watchlist</span><code>5 complete years</code></header>
+          <pre>WHERE years_observed = 5
+  AND years_over_adopted >= 4
+ORDER BY watch_rank</pre>
+        </article>
+      </div>
+      <p class="code-caption">Full study files: <a href="https://github.com/haleymaes/haleymaes.github.io/tree/main/projects/budget-variance-analysis" target="_blank" rel="noopener noreferrer">sql/</a>, <a href="https://github.com/haleymaes/haleymaes.github.io/blob/main/projects/budget-variance-analysis/python/run.py" target="_blank" rel="noopener noreferrer">python/run.py</a>, <a href="https://github.com/haleymaes/haleymaes.github.io/blob/main/projects/budget-variance-analysis/tests/test_pipeline.py" target="_blank" rel="noopener noreferrer">tests/</a>, and <a href="README.md">README</a>. Raw JSON dumps are not republished; see the README for the open-data download.</p>
+      <p class="study-cta"><a class="btn btn-dark" href="https://github.com/haleymaes/haleymaes.github.io/tree/main/projects/budget-variance-analysis" target="_blank" rel="noopener noreferrer">Open the reproducible study <span aria-hidden="true">↗</span></a></p>
     </section>
   </main>
 
