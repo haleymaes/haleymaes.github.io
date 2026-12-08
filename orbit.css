@@ -845,35 +845,37 @@ h2 { margin: 0; font: 400 clamp(2.4rem, 4.6vw, 4rem)/1.04 var(--serif); letter-s
 .desk { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(64px, 7vw, 96px) clamp(28px, 3.6vw, 56px); }
 .desk[hidden] { display: none; }
 
-.dfolder { --back: #E7BFB8; --front: #EFCDC7; --edge: #DDAEA6; position: relative; padding-top: 38px; cursor: pointer; }
+.dfolder { --back: #E7BFB8; --front: #EFCDC7; --edge: #DDAEA6; position: relative; padding-top: 38px; cursor: pointer; container-type: inline-size; }
 .dfolder--cream { --back: #E8D9C6; --front: #F4EADF; --edge: #DCCAB4; }
 /* Back of the folder, and its tab */
 .dfolder::before { content: ""; position: absolute; inset: 38px 0 0; border-radius: 4px 18px 14px 14px; background: var(--back); box-shadow: 0 30px 40px -28px rgba(21, 18, 19, 0.4); }
-.dfolder__tab { position: absolute; top: 0; left: clamp(26px, 3vw, 46px); z-index: 0; padding: 12px clamp(34px, 3.6vw, 56px) 10px; font: 600 clamp(13px, 1.15vw, 16px)/1.2 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: #3A2A28; isolation: isolate; }
+.dfolder__tab { position: absolute; top: 0; left: clamp(26px, 3vw, 46px); z-index: 0; padding: 12px clamp(34px, 3.6vw, 56px) 10px; font: 600 clamp(13px, 1.15vw, 16px)/1.2 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: #6E5754; isolation: isolate; }
 .dfolder__tab::before { content: ""; position: absolute; inset: 0 0 -2px; z-index: -1; border-radius: 14px 14px 0 0; background: var(--back); transform: perspective(60px) rotateX(6deg); transform-origin: 50% 100%; }
 /* Papers peeking out of the folder */
-.dfolder__paper { position: absolute; top: 50px; left: 20px; right: 36px; height: 62%; border-radius: 3px; background: #FBF7F2; box-shadow: 0 1px 2px rgba(21, 18, 19, 0.1), 6px -6px 0 -1px #F4EDE5; transform: rotate(-1.4deg); transition: transform 0.45s var(--ease); }
-/* Front pocket: just the way in; the details live inside the folder */
+.dfolder__paper { position: absolute; top: 50px; left: 20px; right: 36px; height: calc(24cqw + 20px); border-radius: 3px; background: #FBF7F2; box-shadow: 0 1px 2px rgba(21, 18, 19, 0.1), 6px -6px 0 -1px #F4EDE5; transform: rotate(-1.4deg); transition: transform 0.45s var(--ease); }
+/* Front pocket: the title and the way in; the details live inside the folder */
 .dfolder__front {
   position: relative;
   z-index: 1;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  gap: 6px clamp(14px, 1.6vw, 24px);
-  min-height: clamp(220px, 21vw, 290px);
-  margin-top: 34px;
-  padding: clamp(24px, 2.6vw, 36px) calc(43% + 18px) 60px clamp(20px, 2.4vw, 34px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18px;
+  min-height: clamp(120px, 24cqw, 150px);
+  margin-top: 24cqw;
+  padding: clamp(22px, 5cqw, 34px) clamp(20px, 5cqw, 34px) 22px;
   border-radius: 6px 6px 14px 14px;
   background: linear-gradient(178deg, var(--front), var(--back) 140%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 -1px 0 var(--edge);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 -1px 0 var(--edge), 0 -10px 18px -12px rgba(21, 18, 19, 0.35);
 }
-.dfolder__open { position: absolute; left: clamp(20px, 2.4vw, 34px); bottom: 20px; padding-bottom: 3px; border-bottom: 1px solid currentColor; font: 500 12px/1.2 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--rose-ink); text-decoration: none; }
+.dfolder__title { margin: 0; font: italic 400 clamp(36px, 9cqw, 60px)/1 var(--serif); letter-spacing: -0.015em; color: #2F2524; }
+.dfolder__open { padding-bottom: 3px; border-bottom: 1px solid currentColor; font: 500 12px/1.2 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--rose-ink); text-decoration: none; }
 .dfolder__open span[aria-hidden] { display: inline-block; transition: transform 0.3s var(--ease); }
 .dfolder:hover .dfolder__open span[aria-hidden], .dfolder__open:focus-visible span[aria-hidden] { transform: translateX(4px); }
 .dfolder__open:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
-/* The photo, clipped on */
-.polaroid { position: absolute; z-index: 2; top: 28px; right: clamp(14px, 2vw, 28px); width: 38%; margin: 0; padding: 9px 9px 30px; border-radius: 2px; background: #FFFEFC; box-shadow: 0 1px 2px rgba(21, 18, 19, 0.12), 0 22px 30px -18px rgba(21, 18, 19, 0.45); transform: rotate(var(--tilt)); transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease); }
+/* The photo, tucked into the folder and peeking out over the pocket */
+.polaroid { position: absolute; z-index: 0; top: 6px; right: 9cqw; width: 38cqw; margin: 0; padding: 9px 9px 30px; border-radius: 2px; background: #FFFEFC; box-shadow: 0 1px 2px rgba(21, 18, 19, 0.12), 0 22px 30px -18px rgba(21, 18, 19, 0.45); transform: rotate(var(--tilt)); transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease); }
 .polaroid__pic { display: grid; place-items: center; aspect-ratio: 1 / 0.92; overflow: hidden; background: radial-gradient(120% 95% at 28% 18%, #F8E9E5 0%, #EDCDC7 52%, #DFB2AB 100%); }
 .polaroid__pic img { display: block; width: auto; height: auto; max-width: 78%; max-height: 80%; filter: drop-shadow(0 14px 14px rgba(21, 18, 19, 0.22)); }
 .polaroid__pic svg { display: block; width: 80%; height: auto; }
@@ -887,7 +889,7 @@ h2 { margin: 0; font: 400 clamp(2.4rem, 4.6vw, 4rem)/1.04 var(--serif); letter-s
 .dfolder { transition: transform 0.45s var(--ease); }
 .dfolder:hover { transform: translateY(-6px); }
 .dfolder:hover .dfolder__paper { transform: translateY(-10px) rotate(-2.4deg); }
-.dfolder:hover .polaroid { transform: rotate(calc(var(--tilt) * -0.6)) translateY(-6px) scale(1.03); box-shadow: 0 1px 2px rgba(21, 18, 19, 0.12), 0 32px 40px -20px rgba(21, 18, 19, 0.5); }
+.dfolder:hover .polaroid { transform: rotate(calc(var(--tilt) * -0.6)) translateY(-22px); box-shadow: 0 1px 2px rgba(21, 18, 19, 0.12), 0 32px 40px -20px rgba(21, 18, 19, 0.5); }
 
 /* An open folder: its story, with a way back to all four. */
 .js .otc--desk .otc__panel { position: relative; padding: clamp(26px, 3.6vw, 52px); border-radius: 6px 18px 18px 18px; background: #FBF6F1; box-shadow: 0 12px 0 -5px #EFCDC7, 0 24px 0 -10px #E8D9C6, 0 30px 40px -26px rgba(21, 18, 19, 0.28); }
@@ -897,16 +899,11 @@ h2 { margin: 0; font: 400 clamp(2.4rem, 4.6vw, 4rem)/1.04 var(--serif); letter-s
 .otc__back:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 .otc__title:focus { outline: none; }
 
-@media (max-width: 1100px) {
-  .dfolder__front { padding-right: calc(41% + 14px); }
-  }
 @media (max-width: 760px) {
   .desk { grid-template-columns: minmax(0, 1fr); gap: 56px; }
   .desk__eyebrow { gap: 14px; font-size: 11px; letter-spacing: 0.24em; }
   .desk__eyebrow::after { flex: 1; width: auto; }
-  .dfolder__front { min-height: 230px; padding: 22px calc(44% + 12px) 56px 18px; }
-    .polaroid { width: 41%; right: 10px; }
-  .js .otc--desk .otc__panel { padding: 22px 20px; border-radius: 4px 14px 14px 14px; }
+    .js .otc--desk .otc__panel { padding: 22px 20px; border-radius: 4px 14px 14px 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .dfolder, .dfolder__paper, .polaroid { transition: none; }
