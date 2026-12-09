@@ -832,7 +832,7 @@ h2 { margin: 0; font: 400 clamp(2.4rem, 4.6vw, 4rem)/1.04 var(--serif); letter-s
   .otc__media--chart { aspect-ratio: auto; }
   .otc__media--chart.viz text, .otc__media--chart.viz .viz-label { font-size: 14px; }
 }
-/* Off the clock, as a pinboard: taped photos and a to-do note on the left, a stack of
+/* Off the clock, as a pinboard: taped photos on the left, a stack of
    tabbed folders on the right. A tab or a photo brings that folder to the front. */
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .js .otc--board { display: block; padding-top: 0; border-top: 0; }
@@ -843,7 +843,7 @@ h2 { margin: 0; font: 400 clamp(2.4rem, 4.6vw, 4rem)/1.04 var(--serif); letter-s
 .desk__title { margin: 0; font: italic 400 clamp(2.7rem, 5.4vw, 5rem)/1.02 var(--serif); letter-spacing: -0.015em; color: #3A2A28; }
 .board { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: clamp(28px, 3.6vw, 56px); align-items: start; }
 
-/* The wall: four taped photos with handwritten captions, and a torn note */
+/* The wall: four taped photos with handwritten captions */
 .board__wall { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(22px, 2.6vw, 36px) clamp(18px, 2.2vw, 30px); padding-top: 14px; }
 .snap { position: relative; display: block; margin: 0; padding: 10px 10px 0; border: 0; border-radius: 2px; background: #FFFEFC; box-shadow: 0 1px 2px rgba(21, 18, 19, 0.12), 0 22px 30px -18px rgba(21, 18, 19, 0.42); transform: rotate(var(--tilt)); transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease); cursor: pointer; font: inherit; color: inherit; text-align: center; }
 .snap:nth-child(2) { margin-top: 26px; }
@@ -861,14 +861,6 @@ h2 { margin: 0; font: 400 clamp(2.4rem, 4.6vw, 4rem)/1.04 var(--serif); letter-s
 .snap.is-active { box-shadow: 0 0 0 2px var(--blush-line), 0 22px 30px -18px rgba(21, 18, 19, 0.42); }
 .tape { position: absolute; top: -12px; left: 50%; z-index: 1; width: 74px; height: 24px; margin-left: -37px; background: rgba(226, 205, 178, 0.72); box-shadow: 0 1px 1px rgba(21, 18, 19, 0.06); transform: rotate(-3deg); clip-path: polygon(2% 0, 98% 4%, 100% 50%, 97% 100%, 3% 96%, 0 50%); }
 .tape--pink { background: rgba(232, 182, 175, 0.7); transform: rotate(4deg); }
-
-.todo-note { position: relative; grid-column: 1 / -1; justify-self: center; width: min(100%, 360px); margin-top: 6px; padding: 26px 28px 22px; background: #FBF7F1; box-shadow: 0 1px 2px rgba(21, 18, 19, 0.1), 0 18px 26px -18px rgba(21, 18, 19, 0.35); transform: rotate(-1.6deg); clip-path: polygon(0 2%, 6% 0, 14% 1.5%, 24% 0, 36% 1.2%, 48% 0, 60% 1.4%, 72% 0, 84% 1.2%, 94% 0, 100% 2%, 99% 30%, 100% 62%, 99% 100%, 88% 98.6%, 76% 100%, 64% 98.4%, 50% 100%, 38% 98.6%, 26% 100%, 14% 98.4%, 4% 100%, 0 98%, 1% 64%, 0 30%); }
-.todo-note .tape { top: 0; }
-.todo-note ul { margin: 0; padding: 0; list-style: none; font: 500 clamp(1.35rem, 1.7vw, 1.6rem)/1.15 "Caveat", "Bradley Hand", cursive; color: #2F2524; }
-.todo-note li { position: relative; padding-left: 1.5em; }
-.todo-note li + li { margin-top: 0.35em; }
-.todo-note li::before { content: ""; position: absolute; left: 0; top: 0.08em; width: 0.95em; height: 0.95em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3 3.5h13.5v13.4H3z' fill='none' stroke='%232F2524' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M5.6 10.2l3.2 3.4 9-11.4' fill='none' stroke='%23B4706A' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain; }
-.todo-note li.todo::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3 3.5h13.5v13.4H3z' fill='none' stroke='%232F2524' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 
 /* The folder stack: four tabs along the top, the chosen folder in front */
 .board__folder { position: relative; }
