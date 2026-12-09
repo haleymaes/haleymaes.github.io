@@ -43,7 +43,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" />
   <link rel="preload" as="image" href="assets/haley-headshot.webp" fetchpriority="high" />
-  <link rel="stylesheet" href="orbit.css?v=20261209s" />
+  <link rel="stylesheet" href="orbit.css?v=20261209f" />
 </head>
 <body class="orbit-page">
   <a class="skip" href="#work">Skip to work</a>
@@ -132,9 +132,8 @@
     </section>
     <section class="clock" id="off-the-clock" aria-labelledby="clock-title">
       <div class="wrap">
-        <!-- Off the clock, as a pinboard: photos taped to the wall on the left,
-             a stack of tabbed folders on the right. A tab (or a photo) brings that folder to the
-             front with its full story (off-the-clock.js). Without JavaScript every story shows in turn. -->
+        <!-- Off the clock, as a stack of tabbed folders across the page, each with a photo taped
+             to it. A tab brings that folder to the front with its full story (off-the-clock.js). Without JavaScript every story shows in turn. -->
         <div class="otc otc--board" data-otc>
           <header class="board__head">
             <div>
@@ -144,13 +143,6 @@
             <p class="board__intro">The hobbies, habits and people that keep me grounded, a little competitive and always curious.</p>
           </header>
           <div class="board">
-            <div class="board__wall">
-              <button class="snap snap--music" type="button" style="--tilt: -4deg" data-show="otc-music" aria-controls="otc-music"><span class="tape" aria-hidden="true"></span><span class="snap__pic"><svg viewBox="0 0 120 100" aria-hidden="true" focusable="false" style="filter: drop-shadow(0 10px 10px rgba(21,18,19,0.28))"><defs><linearGradient id="vinylSheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0.3" stop-color="#fff" stop-opacity="0"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.22"/><stop offset="0.7" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><circle cx="60" cy="50" r="45" fill="#171415"/><circle cx="60" cy="50" r="40" fill="none" stroke="#3A3536" stroke-width="0.5" opacity="0.8"/><circle cx="60" cy="50" r="36" fill="none" stroke="#3A3536" stroke-width="0.5" opacity="0.8"/><circle cx="60" cy="50" r="32" fill="none" stroke="#3A3536" stroke-width="0.5" opacity="0.8"/><circle cx="60" cy="50" r="28" fill="none" stroke="#3A3536" stroke-width="0.5" opacity="0.8"/><circle cx="60" cy="50" r="24" fill="none" stroke="#3A3536" stroke-width="0.5" opacity="0.8"/><circle cx="60" cy="50" r="45" fill="url(#vinylSheen)"/><circle cx="60" cy="50" r="16" fill="#F03E8C"/><circle cx="60" cy="50" r="16" fill="none" stroke="#FF8FBF" stroke-width="1"/><path d="M50 46h20M52 51h16" stroke="#FFD6E7" stroke-width="1.6" stroke-linecap="round"/><circle cx="60" cy="50" r="2.2" fill="#F3E4E0"/></svg></span><span class="snap__cap">Music<span class="visually-hidden">: open the folder</span></span></button>
-              <button class="snap snap--boxing" type="button" style="--tilt: 3deg" data-show="otc-boxing" aria-controls="otc-boxing"><span class="tape tape--pink" aria-hidden="true"></span><span class="snap__pic"><img src="assets/off-the-clock/gloves.webp" width="630" height="640" alt="" loading="lazy" decoding="async" /></span><span class="snap__cap">Boxing<span class="visually-hidden">: open the folder</span></span></button>
-              <button class="snap snap--running" type="button" style="--tilt: -2deg" data-show="otc-running" aria-controls="otc-running"><span class="tape" aria-hidden="true"></span><span class="snap__pic"><img src="assets/off-the-clock/shoes.webp" width="900" height="467" alt="" loading="lazy" decoding="async" /></span><span class="snap__cap">Running<span class="visually-hidden">: open the folder</span></span></button>
-              <button class="snap snap--piano" type="button" style="--tilt: 2.5deg" data-show="otc-piano" aria-controls="otc-piano"><span class="tape tape--pink" aria-hidden="true"></span><span class="snap__pic"><svg viewBox="0 0 162 100" aria-hidden="true" focusable="false"><rect x="0" y="0" width="162" height="13" rx="3" fill="#151213"/><rect x="1" y="10.5" width="160" height="2.5" fill="#D99A92"/><rect x="1" y="12" width="20" height="86" rx="2.5" fill="#FFFDFC" stroke="#151213" stroke-width="1.2"/><rect x="21" y="12" width="20" height="86" rx="2.5" fill="#FFFDFC" stroke="#151213" stroke-width="1.2"/><rect x="41" y="12" width="20" height="86" rx="2.5" fill="#FFFDFC" stroke="#151213" stroke-width="1.2"/><rect x="61" y="12" width="20" height="86" rx="2.5" fill="#FFFDFC" stroke="#151213" stroke-width="1.2"/><rect x="81" y="12" width="20" height="86" rx="2.5" fill="#FFFDFC" stroke="#151213" stroke-width="1.2"/><rect x="101" y="12" width="20" height="86" rx="2.5" fill="#FFFDFC" stroke="#151213" stroke-width="1.2"/><rect x="121" y="12" width="20" height="86" rx="2.5" fill="#FFFDFC" stroke="#151213" stroke-width="1.2"/><rect x="141" y="12" width="20" height="86" rx="2.5" fill="#FFFDFC" stroke="#151213" stroke-width="1.2"/><rect x="15" y="12" width="12" height="54" rx="1.8" fill="#151213"/><rect x="35" y="12" width="12" height="54" rx="1.8" fill="#151213"/><rect x="75" y="12" width="12" height="54" rx="1.8" fill="#151213"/><rect x="95" y="12" width="12" height="54" rx="1.8" fill="#151213"/><rect x="115" y="12" width="12" height="54" rx="1.8" fill="#151213"/></svg></span><span class="snap__cap">Piano<span class="visually-hidden">: open the folder</span></span></button>
-              <button class="snap snap--sky" type="button" style="--tilt: -1.2deg" data-show="otc-sky" aria-controls="otc-sky"><span class="tape tape--pink" aria-hidden="true"></span><span class="snap__pic"><img src="assets/off-the-clock/sky/mountains-wide.webp" width="1200" height="675" alt="" loading="lazy" decoding="async" /></span><span class="snap__cap">Moon &amp; sunsets<span class="visually-hidden">: open the folder</span></span></button>
-            </div>
             <div class="board__folder">
               <div class="ftabs" role="tablist" aria-label="Hobbies">
               <a class="ftab ftab--music" href="#otc-music" role="tab" id="tab-music" aria-controls="otc-music"><svg class="ftab__icon" viewBox="0 0 60 56" aria-hidden="true" focusable="false"><path d="M21 42V13l25-6v29"/><path d="M21 20l25-6"/><ellipse cx="15.5" cy="42.5" rx="6" ry="4.6" transform="rotate(-18 15.5 42.5)"/><ellipse cx="40.5" cy="36.5" rx="6" ry="4.6" transform="rotate(-18 40.5 36.5)"/></svg><span>Music</span></a>
@@ -160,10 +152,10 @@
               <a class="ftab ftab--sky" href="#otc-sky" role="tab" id="tab-sky" aria-controls="otc-sky"><svg class="ftab__icon" viewBox="0 0 60 56" aria-hidden="true" focusable="false"><path d="M36 8a20 20 0 1 0 16 30A17 17 0 0 1 36 8z"/><path d="M46 12l1.5 3.5L51 17l-3.5 1.5L46 22l-1.5-3.5L41 17l3.5-1.5z" class="fill"/></svg><span>Sky</span></a>
               </div>
               <div class="fstack">
-                <svg class="fstack__clip" viewBox="0 0 24 64" aria-hidden="true" focusable="false"><path d="M8 40V12a6 6 0 0 1 12 0v36a9 9 0 0 1-18 0V18" fill="none" stroke="#B7AFA6" stroke-width="2.4" stroke-linecap="round"/></svg>
-              <!-- The Apple Music project: figures from music/music-data.js, drawn by music/music.js. -->
+                              <!-- The Apple Music project: figures from music/music-data.js, drawn by music/music.js. -->
               <section class="otc__panel" role="tabpanel" id="otc-music" aria-labelledby="tab-music" data-music-card>
-                <div class="otc__text">
+                <figure class="fpol fpol--music" style="--tilt: 3deg" aria-hidden="true"><span class="tape"></span><span class="fpol__pic"><svg viewBox="0 0 120 100" aria-hidden="true" focusable="false" style="filter: drop-shadow(0 10px 10px rgba(21,18,19,0.28))"><defs><linearGradient id="vinylSheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0.3" stop-color="#fff" stop-opacity="0"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.22"/><stop offset="0.7" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><circle cx="60" cy="50" r="45" fill="#171415"/><circle cx="60" cy="50" r="40" fill="none" stroke="#3A3536" stroke-width="0.5" opacity="0.8"/><circle cx="60" cy="50" r="36" fill="none" stroke="#3A3536" stroke-width="0.5" opacity="0.8"/><circle cx="60" cy="50" r="32" fill="none" stroke="#3A3536" stroke-width="0.5" opacity="0.8"/><circle cx="60" cy="50" r="28" fill="none" stroke="#3A3536" stroke-width="0.5" opacity="0.8"/><circle cx="60" cy="50" r="24" fill="none" stroke="#3A3536" stroke-width="0.5" opacity="0.8"/><circle cx="60" cy="50" r="45" fill="url(#vinylSheen)"/><circle cx="60" cy="50" r="16" fill="#F03E8C"/><circle cx="60" cy="50" r="16" fill="none" stroke="#FF8FBF" stroke-width="1"/><path d="M50 46h20M52 51h16" stroke="#FFD6E7" stroke-width="1.6" stroke-linecap="round"/><circle cx="60" cy="50" r="2.2" fill="#F3E4E0"/></svg></span><span class="fpol__cap">Music</span></figure>
+                  <div class="otc__text">
                   <h3 class="otc__title otc__title--long">SELECT * FROM Replay</h3>
                   <p class="otc__sub">My Apple Music library and every play, in SQL</p>
                   <p class="otc__body otc__body--small" data-music-desc></p>
@@ -175,7 +167,8 @@
               </section>
     
               <section class="otc__panel" role="tabpanel" id="otc-boxing" aria-labelledby="tab-boxing">
-                <div class="otc__text">
+                <figure class="fpol fpol--boxing" style="--tilt: -3deg" aria-hidden="true"><span class="tape tape--pink"></span><span class="fpol__pic"><img src="assets/off-the-clock/gloves.webp" width="630" height="640" alt="" loading="lazy" decoding="async" /></span><span class="fpol__cap">Boxing</span></figure>
+                  <div class="otc__text">
                   <h3 class="otc__title">Boxing</h3>
                   <p class="otc__body">I started boxing on weekends with my godfather. It took me a while to get into it, and the pink gloves may have had something to do with why I fell in love with it. During my first weekend of recovery, I watched all of the Rocky movies in one sitting. This is when I also discovered that, despite my relentless affinity for country music, “Eye of the Tiger” is one of the greatest songs to ever exist.</p>
                 </div>
@@ -183,7 +176,8 @@
               </section>
     
               <section class="otc__panel" role="tabpanel" id="otc-running" aria-labelledby="tab-running">
-                <div class="otc__text">
+                <figure class="fpol fpol--running" style="--tilt: 2.5deg" aria-hidden="true"><span class="tape"></span><span class="fpol__pic"><img src="assets/off-the-clock/shoes.webp" width="900" height="467" alt="" loading="lazy" decoding="async" /></span><span class="fpol__cap">Running</span></figure>
+                  <div class="otc__text">
                   <h3 class="otc__title">Running</h3>
                   <p class="otc__body">I was a sprinter on my high school track team, so taking up long-distance running this summer was a real change of pace. A pair of very pink running shoes gave me a little extra motivation to get out the door. At this point, the pink gear is statistically significant.</p>
                 </div>
@@ -191,7 +185,8 @@
               </section>
     
               <section class="otc__panel" role="tabpanel" id="otc-piano" aria-labelledby="tab-piano">
-                <div class="otc__text">
+                <figure class="fpol fpol--piano" style="--tilt: -2deg" aria-hidden="true"><span class="tape tape--pink"></span><span class="fpol__pic"><svg viewBox="0 0 162 100" aria-hidden="true" focusable="false"><rect x="0" y="0" width="162" height="13" rx="3" fill="#151213"/><rect x="1" y="10.5" width="160" height="2.5" fill="#D99A92"/><rect x="1" y="12" width="20" height="86" rx="2.5" fill="#FFFDFC" stroke="#151213" stroke-width="1.2"/><rect x="21" y="12" width="20" height="86" rx="2.5" fill="#FFFDFC" stroke="#151213" stroke-width="1.2"/><rect x="41" y="12" width="20" height="86" rx="2.5" fill="#FFFDFC" stroke="#151213" stroke-width="1.2"/><rect x="61" y="12" width="20" height="86" rx="2.5" fill="#FFFDFC" stroke="#151213" stroke-width="1.2"/><rect x="81" y="12" width="20" height="86" rx="2.5" fill="#FFFDFC" stroke="#151213" stroke-width="1.2"/><rect x="101" y="12" width="20" height="86" rx="2.5" fill="#FFFDFC" stroke="#151213" stroke-width="1.2"/><rect x="121" y="12" width="20" height="86" rx="2.5" fill="#FFFDFC" stroke="#151213" stroke-width="1.2"/><rect x="141" y="12" width="20" height="86" rx="2.5" fill="#FFFDFC" stroke="#151213" stroke-width="1.2"/><rect x="15" y="12" width="12" height="54" rx="1.8" fill="#151213"/><rect x="35" y="12" width="12" height="54" rx="1.8" fill="#151213"/><rect x="75" y="12" width="12" height="54" rx="1.8" fill="#151213"/><rect x="95" y="12" width="12" height="54" rx="1.8" fill="#151213"/><rect x="115" y="12" width="12" height="54" rx="1.8" fill="#151213"/></svg></span><span class="fpol__cap">Piano</span></figure>
+                  <div class="otc__text">
                   <h3 class="otc__title">Piano</h3>
                   <p class="otc__body">I grew up playing piano by ear through the Suzuki method. Right before my eighth-grade graduation, I gave up on “A Whole New World,” and I’ve always wished I’d finished it. Now I’m giving it another shot with sheet music. Same song, whole new world of little black dots.</p>
                 </div>
@@ -199,6 +194,7 @@
               </section>
 
                 <section class="otc__panel" role="tabpanel" id="otc-sky" aria-labelledby="tab-sky">
+                  <figure class="fpol fpol--sky" style="--tilt: 2deg" aria-hidden="true"><span class="tape"></span><span class="fpol__pic"><img src="assets/off-the-clock/sky/mountains.webp" width="560" height="700" alt="" loading="lazy" decoding="async" /></span><span class="fpol__cap">Moon &amp; sunsets</span></figure>
                   <div class="otc__text">
                     <h3 class="otc__title">Moon &amp; sunsets</h3>
                     <p class="otc__body">I can’t pass a good sky without reaching for my phone, so my camera roll is mostly moons and sunsets, all taken on an iPhone. A good shot takes patience: waiting for the right night, holding the zoom steady, and taking far more pictures than I need to keep the one that works. My favorite is the orange moon rising between two buildings. Sunrises are underrepresented in the data.</p>
@@ -237,6 +233,6 @@
   <script src="music/music.js?v=20261205"></script>
   <script src="projects.js?v=20261205"></script>
   <script src="orbit.js?v=20261206"></script>
-  <script src="off-the-clock.js?v=20261209"></script>
+  <script src="off-the-clock.js?v=20261209f"></script>
 </body>
 </html>

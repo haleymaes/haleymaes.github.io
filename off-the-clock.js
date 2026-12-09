@@ -1,6 +1,6 @@
 /*
- * Off the clock: a pinboard of photos beside a stack of tabbed folders. A tab, or a
- * photo, brings that folder's story to the front (arrow keys move between tabs).
+ * Off the clock: a stack of tabbed folders. A tab brings that folder's story to the
+ * front (arrow keys move between tabs).
  * Without this script every story shows in turn.
  * The piano's keys press down under a mouse (CSS), a finger or a pen, and play
  * a note when clicked, tapped or dragged across (below).
@@ -9,24 +9,16 @@
   const root = document.querySelector("[data-otc]");
   if (!root) return;
   const tabs = Array.from(root.querySelectorAll('[role="tab"]'));
-  const snaps = Array.from(root.querySelectorAll("[data-show]"));
   const panels = Array.from(root.querySelectorAll(".otc__panel"));
-  const stack = root.querySelector(".fstack");
 
-  function show(id, { focusTab = false, reveal = false } = {}) {
+  function show(id, { focusTab = false } = {}) {
     tabs.forEach((t) => {
       const on = t.getAttribute("aria-controls") === id;
       t.setAttribute("aria-selected", on);
       t.tabIndex = on ? 0 : -1;
       if (on && focusTab) t.focus();
     });
-    snaps.forEach((s) => s.classList.toggle("is-active", s.dataset.show === id));
     panels.forEach((p) => p.classList.toggle("is-active", p.id === id));
-    // On a phone the folder sits below the photos: bring it into view.
-    if (reveal && stack) {
-      const r = stack.getBoundingClientRect();
-      if (r.top > innerHeight * 0.6 || r.bottom < 0) stack.scrollIntoView({ block: "start", behavior: "smooth" });
-    }
   }
 
   tabs.forEach((tab, i) => {
@@ -39,7 +31,6 @@
       show(tabs[n].getAttribute("aria-controls"), { focusTab: true });
     });
   });
-  snaps.forEach((snap) => snap.addEventListener("click", () => show(snap.dataset.show, { reveal: true })));
   panels.forEach((p) => p.tabIndex = 0);
   show(location.hash && panels.some((p) => "#" + p.id === location.hash) ? location.hash.slice(1) : panels[0].id);
 
