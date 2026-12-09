@@ -1,64 +1,47 @@
 /*
- * Off the clock: four file folders on a desk. Clicking a folder (or its "Open folder"
- * link) opens it: the folders give way to that folder's story, with "All folders" to
- * go back. Without this script the links jump down to the stories, which all show.
+ * Off the clock: a pinboard of photos beside a stack of tabbed folders. A tab, or a
+ * photo, brings that folder's story to the front (arrow keys move between tabs).
+ * Without this script every story shows in turn.
  * The piano's keys press down under a mouse (CSS), a finger or a pen, and play
  * a note when clicked, tapped or dragged across (below).
  */
 (() => {
   const root = document.querySelector("[data-otc]");
   if (!root) return;
-  const desk = root.querySelector("[data-desk]");
-  const links = Array.from(root.querySelectorAll("[data-open]"));
+  const tabs = Array.from(root.querySelectorAll('[role="tab"]'));
+  const snaps = Array.from(root.querySelectorAll("[data-show]"));
   const panels = Array.from(root.querySelectorAll(".otc__panel"));
+  const stack = root.querySelector(".fstack");
 
-  function scrollToTop() {
-    const top = root.getBoundingClientRect().top;
-    if (top < 0 || top > innerHeight * 0.5) root.scrollIntoView({ block: "start", behavior: "smooth" });
-  }
-  function open(panel) {
-    desk.hidden = true;
-    panels.forEach((p) => {
-      p.hidden = p !== panel;
-      p.classList.toggle("is-active", p === panel);
+  function show(id, { focusTab = false, reveal = false } = {}) {
+    tabs.forEach((t) => {
+      const on = t.getAttribute("aria-controls") === id;
+      t.setAttribute("aria-selected", on);
+      t.tabIndex = on ? 0 : -1;
+      if (on && focusTab) t.focus();
     });
-    const title = panel.querySelector(".otc__title");
-    if (title) { title.tabIndex = -1; title.focus({ preventScroll: true }); }
-    scrollToTop();
-  }
-  function close(panel) {
-    panel.hidden = true;
-    panel.classList.remove("is-active");
-    desk.hidden = false;
-    const link = links.find((l) => l.getAttribute("href") === "#" + panel.id);
-    if (link) {
-      link.focus({ preventScroll: true });
-      link.closest(".dfolder").scrollIntoView({ block: "nearest", behavior: "smooth" });
+    snaps.forEach((s) => s.classList.toggle("is-active", s.dataset.show === id));
+    panels.forEach((p) => p.classList.toggle("is-active", p.id === id));
+    // On a phone the folder sits below the photos: bring it into view.
+    if (reveal && stack) {
+      const r = stack.getBoundingClientRect();
+      if (r.top > innerHeight * 0.6 || r.bottom < 0) stack.scrollIntoView({ block: "start", behavior: "smooth" });
     }
   }
 
-  panels.forEach((panel) => {
-    panel.hidden = true;
-    const back = document.createElement("button");
-    back.type = "button";
-    back.className = "otc__back";
-    back.innerHTML = '<span aria-hidden="true">←</span> All folders';
-    back.addEventListener("click", () => close(panel));
-    panel.prepend(back);
-  });
-  links.forEach((link) => {
-    const panel = document.getElementById(link.getAttribute("href").slice(1));
-    if (!panel) return;
-    // The whole folder opens it, photo and all; the link is the way in for keyboards.
-    link.closest(".dfolder").addEventListener("click", (e) => {
+  tabs.forEach((tab, i) => {
+    tab.addEventListener("click", (e) => { e.preventDefault(); show(tab.getAttribute("aria-controls")); });
+    tab.addEventListener("keydown", (e) => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (!step && e.key !== "Home" && e.key !== "End") return;
       e.preventDefault();
-      open(panel);
+      const n = e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : (i + step + tabs.length) % tabs.length;
+      show(tabs[n].getAttribute("aria-controls"), { focusTab: true });
     });
   });
-  root.addEventListener("keydown", (e) => {
-    const panel = panels.find((p) => !p.hidden);
-    if (e.key === "Escape" && panel) close(panel);
-  });
+  snaps.forEach((snap) => snap.addEventListener("click", () => show(snap.dataset.show, { reveal: true })));
+  panels.forEach((p) => p.tabIndex = 0);
+  show(location.hash && panels.some((p) => "#" + p.id === location.hash) ? location.hash.slice(1) : panels[0].id);
 
   // Piano keys press down under the pointer. Mouse hover is CSS (:hover); this
   // adds touch and pen, and lets a finger slide along the keys like a glissando.
